@@ -1,3 +1,14 @@
+import React, { useCallback, useMemo } from "react";
+import {
+  IconBrandWhatsapp,
+  IconEdit,
+  IconFileTypePdf,
+  IconSend,
+  IconTrash,
+} from "@tabler/icons-react";
+import type { ColumnsType } from "antd/es/table";
+import { isEmpty, truncate } from "lodash";
+import { useNavigate } from "react-router-dom";
 import {
   CanAccess,
   IconAction,
@@ -6,27 +17,45 @@ import {
   useModalConfirm,
   useNotification,
 } from "../../components";
-import { useNavigate } from "react-router-dom";
-import {
-  faEdit,
-  faFilePdf,
-  faPaperPlane,
-  faTrash,
-} from "@fortawesome/free-solid-svg-icons";
-import { theme } from "../../styles";
-import { isEmpty, orderBy, truncate } from "lodash";
-import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
-import type { ColumnsType } from "antd/es/table";
-import type { Assistance } from "../../globalTypes.ts";
-import { htmlToText } from "html-to-text";
-import { useCallback, useMemo } from "react";
-import { useDefaultFirestoreProps } from "../../hooks";
 import { deleteQuotation } from "../../firebase/collections";
+import { useDefaultFirestoreProps } from "../../hooks";
+import { theme } from "../../styles";
 
-export const QuotationTable = ({ quotations, quotationsLoading }) => {
+export interface QuotationItem {
+  id: string;
+  sequenceNumber?: number;
+  contractNumber?: string;
+  reportedIssueText?: string;
+  analysisText?: string;
+  solutionAndRecommendationsText?: string;
+  client?: {
+    firstName?: string;
+    paternalSurname?: string;
+    maternalSurname?: string;
+    companyName?: string;
+    email?: string;
+    document?: {
+      type?: string;
+      number?: string;
+    };
+    phone?: {
+      prefix?: string;
+      number?: string;
+    };
+  };
+}
+
+interface QuotationTableProps {
+  quotations: QuotationItem[];
+  quotationsLoading: boolean;
+}
+
+export const QuotationTable: React.FC<QuotationTableProps> = ({
+  quotations,
+  quotationsLoading,
+}) => {
   const navigate = useNavigate();
   const { assignDeleteProps } = useDefaultFirestoreProps();
-
   const { modalConfirm } = useModalConfirm();
   const { notification } = useNotification();
 
@@ -35,147 +64,167 @@ export const QuotationTable = ({ quotations, quotationsLoading }) => {
     [navigate]
   );
 
-  const convertHtmlToText = useCallback(
-    (item: any) =>
-      htmlToText(item, {
-        wordwrap: false,
-      }),
-    []
+  const onDeleteQuotation = useCallback(
+    async (quotation: QuotationItem) => {
+      try {
+        await deleteQuotation(quotation.id, assignDeleteProps(quotation));
+
+        notification({
+          type: "success",
+          title: "¡Cotización eliminada exitosamente!",
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    [assignDeleteProps, notification]
   );
 
-  const onDeleteQuoatation = async (quotation) => {
-    try {
-      await deleteQuotation(quotation.id, assignDeleteProps(quotation));
-
-      notification({
-        type: "success",
-        title: "¡Cotización eliminado exitosamente!",
+  const onConfirmRemoveQuotation = useCallback(
+    (quotation: QuotationItem): void => {
+      modalConfirm({
+        content: "La cotización se eliminará",
+        onOk: async () => {
+          await onDeleteQuotation(quotation);
+        },
       });
-    } catch (e) {
-      console.error(e);
-    }
-  };
+    },
+    [modalConfirm, onDeleteQuotation]
+  );
 
-  const onConfirmRemoveQuotation = (quotation): void => {
-    modalConfirm({
-      content: "La cotización se eliminará",
-      onOk: async () => {
-        await onDeleteQuoatation(quotation);
-      },
-    });
-  };
-
-  const columns = useMemo<ColumnsType<Partial<Assistance>>>(
+  const columns = useMemo<ColumnsType<QuotationItem>>(
     () => [
       {
         title: "N°",
         key: "correlative",
-        dataIndex: "correlative",
-        width: 30,
+        dataIndex: "sequenceNumber",
+        width: 55,
         align: "center",
-        render: (_, quotation) => quotation?.sequenceNumber || "-",
+        render: (sequenceNumber?: number) => sequenceNumber || "-",
       },
       {
         title: "N° de Contrato",
         key: "contractNumber",
         dataIndex: "contractNumber",
-        width: 70,
+        width: 120,
         align: "center",
-        render: (_, quotation) => quotation?.contractNumber || "-",
+        render: (contractNumber?: string) => contractNumber || "-",
       },
       {
         title: "Cliente",
         key: "client",
         dataIndex: "client",
-        width: 100,
+        width: 170,
         align: "center",
-        render: (_, quotation) =>
-          quotation.client.document.type === "dni" ? (
-            <Space align="center" direction="vertical">
-              <strong>
-                {`${quotation.client?.paternalSurname} ${quotation.client?.maternalSurname} ${quotation.client?.firstName}` ||
-                  "-"}
-              </strong>
+        render: (_, quotation) => {
+          const client = quotation.client;
+          const isDni = client?.document?.type === "dni";
+
+          if (isDni) {
+            const fullName = [
+              client?.paternalSurname,
+              client?.maternalSurname,
+              client?.firstName,
+            ]
+              .filter(Boolean)
+              .join(" ");
+
+            return (
+              <Space align="center" direction="vertical" size={2}>
+                <strong>{fullName || "-"}</strong>
+                <span>
+                  DNI: <strong>{client?.document?.number || "-"}</strong>
+                </span>
+              </Space>
+            );
+          }
+
+          return (
+            <Space align="center" direction="vertical" size={2}>
+              <strong>{client?.companyName || "-"}</strong>
               <span>
-                DNI: <strong>{quotation.client.document.number || "-"}</strong>
+                RUC: <strong>{client?.document?.number || "-"}</strong>
               </span>
             </Space>
-          ) : (
-            <Space align="center" direction="vertical">
-              <strong>{quotation.client?.companyName || "-"}</strong>
-              <span>
-                RUC: <strong>{quotation.client.document.number || "-"}</strong>
-              </span>
-            </Space>
-          ),
+          );
+        },
       },
       {
         title: "Contacto",
         key: "contact",
         dataIndex: "contact",
-        width: 100,
+        width: 160,
         align: "center",
-        render: (_, quotation) => (
-          <Space direction="vertical">
-            {!isEmpty(quotation.client.email) ? (
-              <a href={`mailto:${quotation.client.email}`}>
-                {quotation.client.email}
-              </a>
-            ) : (
-              "-"
-            )}
-            <Space>
-              <IconAction
-                tooltipTitle="Whatsapp"
-                icon={faWhatsapp}
-                size={27}
-                iconStyles={{ color: () => theme.colors.success }}
-                onClick={() =>
-                  window.open(
-                    `https://api.whatsapp.com/send?phone=${quotation.client.phone.prefix.replace(
-                      "+",
-                      ""
-                    )}${quotation.client.phone.number}`
-                  )
-                }
-              />
-              <span>
-                {quotation.client.phone.prefix} &nbsp;
-                {quotation.client.phone.number || "-"}
-              </span>
+        render: (_, quotation) => {
+          const email = quotation.client?.email;
+          const prefix = quotation.client?.phone?.prefix || "";
+          const number = quotation.client?.phone?.number || "";
+          const hasPhone = Boolean(number.trim());
+
+          return (
+            <Space direction="vertical" size={2}>
+              {!isEmpty(email) ? <a href={`mailto:${email}`}>{email}</a> : "-"}
+              <Space size={4}>
+                {hasPhone && (
+                  <IconAction
+                    tooltipTitle="WhatsApp"
+                    icon={<IconBrandWhatsapp size={17} stroke={1.75} />}
+                    iconStyles={{ color: () => theme.colors.success }}
+                    onClick={() =>
+                      window.open(
+                        `https://api.whatsapp.com/send?phone=${prefix.replace(
+                          "+",
+                          ""
+                        )}${number}`,
+                        "_blank",
+                        "noopener,noreferrer"
+                      )
+                    }
+                  />
+                )}
+                <span>
+                  {prefix} {number || "-"}
+                </span>
+              </Space>
             </Space>
-          </Space>
-        ),
+          );
+        },
       },
       {
         title: "Problema",
         key: "reportedIssueText",
         dataIndex: "reportedIssueText",
-        width: 100,
+        width: 160,
         align: "center",
-        render: (text) => <span>{truncate(text, { length: 50 }) || "-"}</span>,
+        render: (text?: string) => (
+          <span>{truncate(text, { length: 50 }) || "-"}</span>
+        ),
       },
       {
         title: "Análisis",
         key: "analysisText",
         dataIndex: "analysisText",
-        width: 100,
+        width: 160,
         align: "center",
-        render: (text) => <span>{truncate(text, { length: 50 }) || "-"}</span>,
+        render: (text?: string) => (
+          <span>{truncate(text, { length: 50 }) || "-"}</span>
+        ),
       },
       {
         title: "Solución",
         key: "solutionAndRecommendationsText",
         dataIndex: "solutionAndRecommendationsText",
-        width: 100,
+        width: 160,
         align: "center",
-        render: (text) => <span>{truncate(text, { length: 50 }) || "-"}</span>,
+        render: (text?: string) => (
+          <span>{truncate(text, { length: 50 }) || "-"}</span>
+        ),
       },
       {
         title: "Acciones",
         key: "actions",
         dataIndex: "actions",
-        width: 100,
+        width: 140,
         align: "center",
         fixed: "right",
         render: (_, quotation) => (
@@ -183,14 +232,14 @@ export const QuotationTable = ({ quotations, quotationsLoading }) => {
             <CanAccess permission="quotes_edit">
               <IconAction
                 tooltipTitle="Editar"
-                icon={faEdit}
+                icon={<IconEdit />}
                 onClick={() => navigateTo(`/quotations/${quotation.id}`)}
               />
             </CanAccess>
             <CanAccess permission="quotes_view_pdf">
               <IconAction
                 tooltipTitle="PDF"
-                icon={faFilePdf}
+                icon={<IconFileTypePdf />}
                 iconStyles={{ color: () => theme.colors.error }}
                 onClick={() => navigateTo(`${quotation.id}/sheets`)}
               />
@@ -198,7 +247,7 @@ export const QuotationTable = ({ quotations, quotationsLoading }) => {
             <CanAccess permission="quotes_send_email">
               <IconAction
                 tooltipTitle="Enviar por correo"
-                icon={faPaperPlane}
+                icon={<IconSend />}
                 iconStyles={{ color: () => theme.colors.info }}
                 onClick={() => navigateTo(`/quotations/${quotation.id}`)}
               />
@@ -206,8 +255,7 @@ export const QuotationTable = ({ quotations, quotationsLoading }) => {
             <CanAccess permission="quotes_delete">
               <IconAction
                 tooltipTitle="Eliminar"
-                icon={faTrash}
-                onConfirmRemoveQuotation
+                icon={<IconTrash />}
                 iconStyles={{ color: () => theme.colors.error }}
                 onClick={() => onConfirmRemoveQuotation(quotation)}
               />
@@ -216,20 +264,16 @@ export const QuotationTable = ({ quotations, quotationsLoading }) => {
         ),
       },
     ],
-    [convertHtmlToText, navigateTo]
+    [navigateTo, onConfirmRemoveQuotation]
   );
-
-  const sortedData = useMemo(() => {
-    return orderBy(quotations, "createAt", "desc");
-  }, [quotations]);
 
   return (
     <Table
       rowKey="id"
       columns={columns}
-      dataSource={sortedData}
+      dataSource={quotations}
       size="small"
-      scroll={{ x: 800 }}
+      scroll={{ x: 1100 }}
       loading={quotationsLoading}
     />
   );
