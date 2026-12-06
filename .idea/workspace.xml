@@ -4,16 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6cb450b8-cf1a-4c58-807c-4523a42538b8" name="Changes" comment="feat(quotations): redesign quotation form layout, auto-growing editors, and migrate icons to tabler">
-      <change afterPath="$PROJECT_DIR$/apps/hosting-admin/src/firebase/collections/commissions.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/commissions/CommissionsTable.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/commissions/_commissionId/index.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/commissions/index.tsx" afterDir="false" />
+    <list default="true" id="6cb450b8-cf1a-4c58-807c-4523a42538b8" name="Changes" comment="feat(commissions): add sales commissions module with voucher upload and management">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/AdminLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/AdminLayout.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/SidebarLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/SidebarLayout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/firebase/collections/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/firebase/collections/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/router/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/router/index.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -66,61 +60,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0001121719828465" />
-      <entry key="S2" value="1.102913203978801" />
-      <entry key="S5" value="1.4027298251471583" />
-      <entry key="S10" value="1.6459595699822507" />
-      <entry key="S30" value="2.641051435963025" />
-      <entry key="S60" value="4.499037171357441" />
-      <entry key="M2" value="7.220981281211047" />
-      <entry key="M5" value="11.06566917256018" />
-      <entry key="M10" value="13.87281405077714" />
-      <entry key="M15" value="15.744834641089906" />
-      <entry key="M30" value="20.72285677485904" />
-      <entry key="H1" value="29.401386360275453" />
-      <entry key="H2" value="39.670939829480524" />
-      <entry key="H4" value="48.057822684401714" />
-      <entry key="D1" value="57.69938919965374" />
-      <entry key="W1" value="59.66274180188049" />
+      <entry key="MS100" value="2.0209917990024033" />
+      <entry key="MS500" value="3.866315342965305" />
+      <entry key="S2" value="4.6696040184360585" />
+      <entry key="S5" value="4.863529427040154" />
+      <entry key="S10" value="4.931023091579964" />
+      <entry key="S30" value="4.987221568932526" />
+      <entry key="S60" value="5.270464315229384" />
+      <entry key="M2" value="6.802246887431291" />
+      <entry key="M5" value="11.357185824703215" />
+      <entry key="M10" value="15.51573280746342" />
+      <entry key="M15" value="18.089640244024526" />
+      <entry key="M30" value="23.8950644016971" />
+      <entry key="H1" value="33.07492729022426" />
+      <entry key="H2" value="43.76576136162723" />
+      <entry key="H4" value="52.5063982147744" />
+      <entry key="D1" value="62.58851737771206" />
+      <entry key="W1" value="64.64635055572647" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="1.4841581316187021E-131" />
-      <entry key="S2" value="2.285863676879489E-33" />
-      <entry key="S5" value="1.2279794151727188E-13" />
-      <entry key="S10" value="4.878768874162599E-7" />
-      <entry key="S30" value="0.012451853759690438" />
-      <entry key="S60" value="0.15787728789930824" />
-      <entry key="M2" value="0.58210529877295" />
-      <entry key="M5" value="1.6436747914794616" />
-      <entry key="M10" value="2.916989462717487" />
-      <entry key="M15" value="3.789279445931596" />
-      <entry key="M30" value="5.5240158633737835" />
-      <entry key="H1" value="7.6191555304378635" />
-      <entry key="H2" value="9.6164992784493" />
-      <entry key="H4" value="11.075620050484867" />
-      <entry key="D1" value="12.640078120367955" />
-      <entry key="W1" value="12.947516802269222" />
+      <entry key="MS500" value="6.902976499091762E-276" />
+      <entry key="S2" value="1.887727842399352E-69" />
+      <entry key="S5" value="4.528420091746622E-28" />
+      <entry key="S10" value="2.9627025778406916E-14" />
+      <entry key="S30" value="4.8943303776575396E-5" />
+      <entry key="S60" value="0.009898042002213685" />
+      <entry key="M2" value="0.14575261997779043" />
+      <entry key="M5" value="0.944630190567438" />
+      <entry key="M10" value="2.2113517215631564" />
+      <entry key="M15" value="3.1504452972522334" />
+      <entry key="M30" value="5.036891219194691" />
+      <entry key="H1" value="7.275463499069626" />
+      <entry key="H2" value="9.39710148260327" />
+      <entry key="H4" value="10.948547468980053" />
+      <entry key="D1" value="12.615791442530778" />
+      <entry key="W1" value="12.943959959242859" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.6417129487814521" />
-      <entry key="MS500" value="0.915201390599548" />
-      <entry key="S2" value="1.0786145198153494" />
-      <entry key="S5" value="1.3901734309287126" />
-      <entry key="S10" value="1.638529970091903" />
-      <entry key="S30" value="2.6488424525914946" />
-      <entry key="S60" value="4.650098069573178" />
-      <entry key="M2" value="7.793409031590526" />
-      <entry key="M5" value="12.69988886225767" />
-      <entry key="M10" value="16.782372654990102" />
-      <entry key="M15" value="19.52783890033547" />
-      <entry key="M30" value="26.241922277215235" />
-      <entry key="H1" value="37.01668204012476" />
-      <entry key="H2" value="49.2848151302434" />
-      <entry key="H4" value="59.13187705387586" />
-      <entry key="D1" value="70.33916139447683" />
-      <entry key="W1" value="72.6102136455109" />
+      <entry key="MS100" value="1.9124291498566526" />
+      <entry key="MS500" value="3.83203120236169" />
+      <entry key="S2" value="4.659734881307173" />
+      <entry key="S5" value="4.859457652681935" />
+      <entry key="S10" value="4.928965651701723" />
+      <entry key="S30" value="4.986561506709111" />
+      <entry key="S60" value="5.279589049760474" />
+      <entry key="M2" value="6.945403225583634" />
+      <entry key="M5" value="12.296312819070286" />
+      <entry key="M10" value="17.721416589838135" />
+      <entry key="M15" value="21.234845185368815" />
+      <entry key="M30" value="28.927430246109505" />
+      <entry key="H1" value="40.34669927641981" />
+      <entry key="H2" value="53.160295843805585" />
+      <entry key="H4" value="63.45339652203776" />
+      <entry key="D1" value="75.20400324182829" />
+      <entry key="W1" value="77.59026553429892" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -246,14 +240,6 @@
       <workItem from="1791222729186" duration="24584000" />
       <workItem from="1791572468800" duration="4136000" />
       <workItem from="1791847345811" duration="3128000" />
-    </task>
-    <task id="LOCAL-00083" summary="added businessnfo fields">
-      <option name="closed" value="true" />
-      <created>1778540754260</created>
-      <option name="number" value="00083" />
-      <option name="presentableId" value="LOCAL-00083" />
-      <option name="project" value="LOCAL" />
-      <updated>1778540754261</updated>
     </task>
     <task id="LOCAL-00084" summary="refactored endpoint entries">
       <option name="closed" value="true" />
@@ -639,7 +625,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796538219635</updated>
     </task>
-    <option name="localTasksCounter" value="132" />
+    <task id="LOCAL-00132" summary="feat(commissions): add sales commissions module with voucher upload and management">
+      <option name="closed" value="true" />
+      <created>1796539254087</created>
+      <option name="number" value="00132" />
+      <option name="presentableId" value="LOCAL-00132" />
+      <option name="project" value="LOCAL" />
+      <updated>1796539254087</updated>
+    </task>
+    <option name="localTasksCounter" value="133" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -657,7 +651,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="updated git ignore" />
     <MESSAGE value="fix(mailer): parse bcc emails string into array for admin contact entry" />
     <MESSAGE value="refactored avatar size" />
     <MESSAGE value="updated order in entries" />
@@ -682,6 +675,7 @@
     <MESSAGE value="refactor(users): optimize UsersTable columns and migrate icons to tabler" />
     <MESSAGE value="feat(users): redesign user attendances panel with clipboard screenshot export and summary card" />
     <MESSAGE value="feat(quotations): redesign quotation form layout, auto-growing editors, and migrate icons to tabler" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat(quotations): redesign quotation form layout, auto-growing editors, and migrate icons to tabler" />
+    <MESSAGE value="feat(commissions): add sales commissions module with voucher upload and management" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(commissions): add sales commissions module with voucher upload and management" />
   </component>
 </project>
