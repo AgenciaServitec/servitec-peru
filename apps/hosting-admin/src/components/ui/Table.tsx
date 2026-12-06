@@ -8,63 +8,165 @@ export interface TableProps<RecordType> extends AntTableProps<RecordType> {
 export const Table = <RecordType extends object = any>({
   scroll = { x: 1200 },
   size = "middle",
+  pagination,
   ...props
 }: TableProps<RecordType>) => {
+  const mergedPagination =
+    pagination === false
+      ? false
+      : {
+          showSizeChanger: false,
+          responsive: true,
+          showTotal: (total: number, range: [number, number]) =>
+            `Mostrando ${range[0]}-${range[1]} de ${total}`,
+          ...pagination,
+        };
+
   return (
     <TableWrapper>
-      <AntTable<RecordType> scroll={scroll} size={size} {...props} />
+      <AntTable<RecordType>
+        scroll={scroll}
+        size={size}
+        pagination={mergedPagination}
+        {...props}
+      />
     </TableWrapper>
   );
 };
 
-/* --- ESTILOS DE CONTENEDOR Y JERARQUÍA VISUAL --- */
-
 const TableWrapper = styled.div`
   ${({ theme }) => css`
     width: 100%;
-    background: ${theme.colors.bgSecondary};
-    border: 1px solid ${theme.colors.border};
-    border-radius: ${theme.border_radius.lg};
-    overflow: hidden;
-    box-shadow: ${theme.shadows.sm};
 
-    /* Ajuste fino del Header de la Tabla */
-    .ant-table-thead > tr > th {
-      font-weight: ${theme.font_weight.semibold};
-      font-size: ${theme.font_sizes.xs};
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      border-bottom: 1px solid ${theme.colors.border};
+    .ant-table {
+      background: transparent;
+    }
 
-      &::before {
-        /* Línea divisoria discreta entre columnas del header */
-        background-color: ${theme.colors.border} !important;
+    .ant-table-container {
+      background: ${theme.colors.bgSecondary};
+      border: 1px solid ${theme.colors.border};
+      border-radius: ${theme.border_radius.lg};
+      overflow: hidden;
+      box-shadow: ${theme.shadows.sm};
+
+      table {
+        min-width: 100%;
       }
     }
 
-    /* Filas y celdas */
+    .ant-table-thead > tr > th {
+      background: ${theme.colors.bgTertiary};
+      color: ${theme.colors.fontSecondary};
+      border-bottom: 1px solid ${theme.colors.border};
+
+      &::before {
+        background-color: ${theme.colors.divider} !important;
+      }
+    }
+
     .ant-table-tbody > tr > td {
+      padding: 12px 16px;
       border-bottom: 1px solid ${theme.colors.divider};
       font-size: ${theme.font_sizes.sm};
+      color: ${theme.colors.fontPrimary};
+      font-variant-numeric: tabular-nums;
       transition: background ${theme.transitions.fast};
     }
 
-    /* Última fila sin borde sobrante */
     .ant-table-tbody > tr:last-child > td {
       border-bottom: none;
     }
 
-    /* Paginación integrada en la parte inferior */
-    .ant-table-pagination {
-      margin: ${theme.spacing.md} !important;
-      padding: 0 ${theme.spacing.sm};
+    .ant-table-tbody > tr:hover > td {
+      background: ${theme.colors.bgHover} !important;
     }
 
-    /* Scrollbar personalizado para tablas anchas */
+    .ant-table-pagination.ant-pagination {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0 0 0 !important;
+      padding: 10px 16px;
+      background: ${theme.colors.bgSecondary};
+      border: 1px solid ${theme.colors.border};
+      border-radius: ${theme.border_radius.lg};
+      box-shadow: ${theme.shadows.sm};
+
+      .ant-pagination-total-text {
+        margin-inline-end: auto;
+        color: ${theme.colors.fontTertiary};
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .ant-pagination-prev,
+      .ant-pagination-next,
+      .ant-pagination-item,
+      .ant-pagination-jump-prev,
+      .ant-pagination-jump-next {
+        margin-inline-end: 0 !important;
+      }
+
+      .ant-pagination-item,
+      .ant-pagination-prev .ant-pagination-item-link,
+      .ant-pagination-next .ant-pagination-item-link {
+        border-radius: ${theme.border_radius.sm};
+        border: 1px solid ${theme.colors.border};
+        background: transparent;
+        color: ${theme.colors.fontSecondary};
+        font-size: 12px;
+        transition: all ${theme.transitions.fast};
+
+        &:hover {
+          border-color: ${theme.colors.borderHover};
+          color: ${theme.colors.fontPrimary};
+          background: ${theme.colors.bgHover};
+        }
+      }
+
+      .ant-pagination-item-active {
+        background: ${theme.colors.bgTertiary};
+        border-color: ${theme.colors.primary};
+        font-weight: ${theme.font_weight.semibold};
+
+        a {
+          color: ${theme.colors.primary};
+        }
+
+        &:hover {
+          border-color: ${theme.colors.primary};
+        }
+      }
+
+      .ant-pagination-disabled .ant-pagination-item-link {
+        opacity: 0.4;
+        cursor: not-allowed;
+
+        &:hover {
+          border-color: ${theme.colors.border};
+          background: transparent;
+        }
+      }
+
+      @media (max-width: 640px) {
+        justify-content: center;
+        padding: 12px;
+        gap: 6px;
+
+        .ant-pagination-total-text {
+          width: 100%;
+          text-align: center;
+          margin-inline-end: 0;
+          margin-bottom: 4px;
+        }
+      }
+    }
+
     .ant-table-body::-webkit-scrollbar,
     .ant-table-content::-webkit-scrollbar {
-      height: 8px;
-      width: 8px;
+      height: 6px;
+      width: 6px;
     }
 
     .ant-table-body::-webkit-scrollbar-thumb,
