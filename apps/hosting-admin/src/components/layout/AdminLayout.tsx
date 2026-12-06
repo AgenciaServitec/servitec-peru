@@ -1,4 +1,5 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { Grid } from "antd";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import { Layout, Spin } from "../ui";
@@ -7,6 +8,7 @@ import { HeaderLayout } from "./HeaderLayout.tsx";
 import { BreadcrumbLayout } from "./Breadcrumb.tsx";
 
 const { Content } = Layout;
+const { useBreakpoint } = Grid;
 
 type AdminLayoutProps = {
   children: ReactNode;
@@ -18,8 +20,16 @@ export const AdminLayout = ({
   isLoading = false,
 }: AdminLayoutProps) => {
   const navigate = useNavigate();
-  // Estado nativo para controlar el colapso del Sider
+  const screens = useBreakpoint();
+  const isMobileOrTablet = screens.lg === false;
+
   const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    if (screens.lg !== undefined) {
+      setCollapsed(!screens.lg);
+    }
+  }, [screens.lg]);
 
   const onNavigateTo = (url: string) => {
     navigate(url);
@@ -28,7 +38,13 @@ export const AdminLayout = ({
   return (
     <Spin tip="Cargando..." spinning={isLoading}>
       <LayoutContainer>
-        <SidebarLayout collapsed={collapsed} onNavigateTo={onNavigateTo} />
+        <SidebarLayout
+          collapsed={collapsed}
+          onNavigateTo={onNavigateTo}
+          onCloseMobile={() => {
+            if (isMobileOrTablet) setCollapsed(true);
+          }}
+        />
 
         <MainWrapper>
           <HeaderLayout collapsed={collapsed} setCollapsed={setCollapsed} />
@@ -43,7 +59,7 @@ export const AdminLayout = ({
 };
 
 const LayoutContainer = styled(Layout)`
-  width: 100vw;
+  width: 100%;
   min-height: 100vh;
   background: ${({ theme }) => theme.colors.bgPrimary};
   display: flex;
@@ -52,6 +68,7 @@ const LayoutContainer = styled(Layout)`
 
 const MainWrapper = styled(Layout)`
   flex: 1;
+  min-width: 0;
   background: ${({ theme }) => theme.colors.bgSecondary};
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.border_radius.xl};
@@ -64,6 +81,13 @@ const MainWrapper = styled(Layout)`
   transition:
     background ${({ theme }) => theme.transitions.normal},
     border-color ${({ theme }) => theme.transitions.normal};
+
+  @media (max-width: 991px) {
+    margin: 0;
+    border-radius: 0;
+    border-inline: none;
+    min-height: 100vh;
+  }
 `;
 
 const StyledContent = styled(Content)`
@@ -72,5 +96,9 @@ const StyledContent = styled(Content)`
   .site-layout-content {
     background: transparent;
     min-height: 280px;
+  }
+
+  @media (max-width: 768px) {
+    padding: ${({ theme }) => theme.spacing.md};
   }
 `;

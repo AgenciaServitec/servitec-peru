@@ -1,6 +1,16 @@
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import styled, { createGlobalStyle } from "styled-components";
-import { Avatar, Button, Dropdown, Layout, Menu, type MenuProps } from "antd";
+import {
+  Avatar,
+  Button,
+  Drawer,
+  Dropdown,
+  Grid,
+  Input,
+  Layout,
+  Menu,
+  type MenuProps,
+} from "antd";
 import {
   IconAddressBook,
   IconAdjustments,
@@ -29,11 +39,13 @@ import {
   IconUserCheck,
   IconUserCircle,
   IconUsers,
+  IconX,
 } from "@tabler/icons-react";
 import { usePermissions } from "../../providers/PermissionsProvider.tsx";
 import { useAuthentication } from "../../providers";
 
 const { Sider } = Layout;
+const { useBreakpoint } = Grid;
 
 type AntMenuItem = NonNullable<MenuProps["items"]>[number];
 
@@ -50,21 +62,47 @@ interface MenuItemCustom {
 type SidebarLayoutProps = {
   collapsed: boolean;
   onNavigateTo: (url: string) => void;
+  onCloseMobile?: () => void;
+};
+
+const normalizeText = (text: string): string =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+const collectExpandableKeys = (menuItems: MenuItemCustom[]): string[] => {
+  const keys: string[] = [];
+  for (const item of menuItems) {
+    if (item.children && item.children.length > 0) {
+      if (item.type !== "group") {
+        keys.push(item.key);
+      }
+      keys.push(...collectExpandableKeys(item.children));
+    }
+  }
+  return keys;
 };
 
 export const SidebarLayout = ({
   collapsed,
   onNavigateTo,
+  onCloseMobile,
 }: SidebarLayoutProps) => {
   const { authUser } = useAuthentication();
   const { permissions, hasPermission, loading } = usePermissions();
+  const screens = useBreakpoint();
 
-  const onClickMenu = (pathname: string) => {
+  const isMobileOrTablet = screens.lg === false;
+
+  const [menuSearch, setMenuSearch] = useState("");
+  const [openKeys, setOpenKeys] = useState<string[]>([]);
+
+  const handleNavigate = (pathname: string) => {
     onNavigateTo(pathname);
-  };
-
-  const onClickHome = () => {
-    onNavigateTo("/home");
+    if (isMobileOrTablet) {
+      onCloseMobile?.();
+    }
   };
 
   const fullName =
@@ -78,7 +116,7 @@ export const SidebarLayout = ({
       label: "Inicio",
       key: "home",
       icon: <IconHome size={16} stroke={1.75} />,
-      onClick: () => onClickHome(),
+      onClick: () => handleNavigate("/home"),
     },
     {
       type: "group",
@@ -89,7 +127,7 @@ export const SidebarLayout = ({
           label: "Usuarios",
           key: "users",
           icon: <IconUsers size={16} stroke={1.75} />,
-          onClick: () => onClickMenu("/users"),
+          onClick: () => handleNavigate("/users"),
           permission: "users_view_list",
         },
         {
@@ -102,14 +140,14 @@ export const SidebarLayout = ({
               label: "Crear Rol",
               key: "role-new",
               icon: <IconSquarePlus size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/roles-and-permissions/new"),
+              onClick: () => handleNavigate("/roles-and-permissions/new"),
               permission: "roles_create",
             },
             {
               label: "Lista de Roles",
               key: "roles-list",
               icon: <IconList size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/roles-and-permissions"),
+              onClick: () => handleNavigate("/roles-and-permissions"),
               permission: "roles_view",
             },
           ],
@@ -124,14 +162,14 @@ export const SidebarLayout = ({
               label: "General",
               key: "settings-general",
               icon: <IconAdjustments size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/settings/general"),
+              onClick: () => handleNavigate("/settings/general"),
               permission: "",
             },
             {
               label: "Sistema",
               key: "settings-system",
               icon: <IconServerCog size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/settings/system"),
+              onClick: () => handleNavigate("/settings/system"),
               permission: "",
             },
           ],
@@ -153,14 +191,14 @@ export const SidebarLayout = ({
               label: "Crear Cotización",
               key: "quotation-new",
               icon: <IconSquarePlus size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/quotations/new"),
+              onClick: () => handleNavigate("/quotations/new"),
               permission: "quotes_create",
             },
             {
               label: "Lista de cotizaciones",
               key: "quotations-list",
               icon: <IconList size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/quotations"),
+              onClick: () => handleNavigate("/quotations"),
               permission: "quotes_view_all",
             },
           ],
@@ -175,14 +213,14 @@ export const SidebarLayout = ({
               label: "Crear Comisión",
               key: "commissions-new",
               icon: <IconSquarePlus size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/commissions/new"),
+              onClick: () => handleNavigate("/commissions/new"),
               permission: "quotes_create",
             },
             {
               label: "Lista de Comisiones",
               key: "commissions-list",
               icon: <IconList size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/commissions"),
+              onClick: () => handleNavigate("/commissions"),
               permission: "quotes_view_all",
             },
           ],
@@ -197,7 +235,7 @@ export const SidebarLayout = ({
               label: "Lista de Solicitudes",
               key: "services-requests-list",
               icon: <IconList size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/services-requests"),
+              onClick: () => handleNavigate("/services-requests"),
               permission: "service_view_all",
             },
           ],
@@ -213,7 +251,7 @@ export const SidebarLayout = ({
           label: "Contactos",
           key: "web-manager-contacts",
           icon: <IconAddressBook size={16} stroke={1.75} />,
-          onClick: () => onClickMenu("/web-manager/contacts"),
+          onClick: () => handleNavigate("/web-manager/contacts"),
           permission: "entry_view_all",
         },
         {
@@ -226,14 +264,14 @@ export const SidebarLayout = ({
               label: "Crear Cliente",
               key: "client-new",
               icon: <IconSquarePlus size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/web-manager/sites/new"),
+              onClick: () => handleNavigate("/web-manager/sites/new"),
               permission: "client_create",
             },
             {
               label: "Lista de Clientes",
               key: "clients-list",
               icon: <IconList size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/web-manager/sites"),
+              onClick: () => handleNavigate("/web-manager/sites"),
               permission: "client_view_all",
             },
           ],
@@ -242,14 +280,14 @@ export const SidebarLayout = ({
           label: "Entradas",
           key: "web-manager-entries",
           icon: <IconInbox size={16} stroke={1.75} />,
-          onClick: () => onClickMenu("/web-manager/entries"),
+          onClick: () => handleNavigate("/web-manager/entries"),
           permission: "entry_view_all",
         },
         {
           label: "Revisión de Webs",
           key: "web-manager-reviews",
           icon: <IconSearch size={16} stroke={1.75} />,
-          onClick: () => onClickMenu("/web-manager/reviews"),
+          onClick: () => handleNavigate("/web-manager/reviews"),
           permission: "website_review_view_all",
         },
       ],
@@ -274,14 +312,14 @@ export const SidebarLayout = ({
                   label: "Agregar Producto",
                   key: "inventory-product-new",
                   icon: <IconSquarePlus size={14} stroke={1.75} />,
-                  onClick: () => onClickMenu("/inventory/products/new"),
+                  onClick: () => handleNavigate("/inventory/products/new"),
                   permission: "",
                 },
                 {
                   label: "Lista de Productos",
                   key: "inventory-products-list",
                   icon: <IconList size={14} stroke={1.75} />,
-                  onClick: () => onClickMenu("/inventory/products"),
+                  onClick: () => handleNavigate("/inventory/products"),
                   permission: "",
                 },
               ],
@@ -295,14 +333,14 @@ export const SidebarLayout = ({
                   label: "Agregar Sede",
                   key: "inventory-branch-new",
                   icon: <IconSquarePlus size={14} stroke={1.75} />,
-                  onClick: () => onClickMenu("/inventory/branches/new"),
+                  onClick: () => handleNavigate("/inventory/branches/new"),
                   permission: "",
                 },
                 {
                   label: "Lista de Sedes",
                   key: "inventory-branches-list",
                   icon: <IconList size={14} stroke={1.75} />,
-                  onClick: () => onClickMenu("/inventory/branches"),
+                  onClick: () => handleNavigate("/inventory/branches"),
                   permission: "",
                 },
               ],
@@ -319,14 +357,14 @@ export const SidebarLayout = ({
               label: "Crear Proveedor",
               key: "supplier-new",
               icon: <IconSquarePlus size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/suppliers/new"),
+              onClick: () => handleNavigate("/suppliers/new"),
               permission: "suppliers_create",
             },
             {
               label: "Lista de Proveedores",
               key: "suppliers-list",
               icon: <IconList size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/suppliers"),
+              onClick: () => handleNavigate("/suppliers"),
               permission: "suppliers_view_all",
             },
           ],
@@ -341,14 +379,14 @@ export const SidebarLayout = ({
               label: "Marcar asistencia",
               key: "assistance-new",
               icon: <IconSquarePlus size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/assistances/assistance"),
+              onClick: () => handleNavigate("/assistances/assistance"),
               permission: "assist_mark_self",
             },
             {
               label: "Lista de asistencias",
               key: "assistances-list",
               icon: <IconClipboardList size={14} stroke={1.75} />,
-              onClick: () => onClickMenu("/assistances"),
+              onClick: () => handleNavigate("/assistances"),
               permission: "assist_view_all",
             },
           ],
@@ -368,14 +406,14 @@ export const SidebarLayout = ({
                   label: "Crear Código QR",
                   key: "tool-qr-new",
                   icon: <IconSquarePlus size={14} stroke={1.75} />,
-                  onClick: () => onClickMenu("/tools/qr-generator/new"),
+                  onClick: () => handleNavigate("/tools/qr-generator/new"),
                   permission: "",
                 },
                 {
                   label: "Lista de Códigos QR",
                   key: "tool-qr-list",
                   icon: <IconList size={14} stroke={1.75} />,
-                  onClick: () => onClickMenu("/tools/qr-generator"),
+                  onClick: () => handleNavigate("/tools/qr-generator"),
                   permission: "",
                 },
               ],
@@ -406,13 +444,13 @@ export const SidebarLayout = ({
       key: "profile",
       icon: <IconUserCircle size={16} stroke={1.75} />,
       label: "Perfil",
-      onClick: () => onClickMenu("/profile"),
+      onClick: () => handleNavigate("/profile"),
     },
     {
       key: "notifications",
       icon: <IconNotification size={16} stroke={1.75} />,
       label: "Notificaciones",
-      onClick: () => onClickMenu("/notifications"),
+      onClick: () => handleNavigate("/notifications"),
     },
     { type: "divider" },
     {
@@ -423,8 +461,10 @@ export const SidebarLayout = ({
     },
   ];
 
-  const filterItems = (menuItems: MenuItemCustom[]): AntMenuItem[] => {
-    const result: AntMenuItem[] = [];
+  const filterByPermission = (
+    menuItems: MenuItemCustom[]
+  ): MenuItemCustom[] => {
+    const result: MenuItemCustom[] = [];
 
     for (const item of menuItems) {
       if (
@@ -435,78 +475,215 @@ export const SidebarLayout = ({
         continue;
       }
 
-      const { permission: _permission, children, type, ...rest } = item;
-
-      if (children) {
-        const authorizedChildren = filterItems(children);
+      if (item.children) {
+        const authorizedChildren = filterByPermission(item.children);
         if (authorizedChildren.length === 0) continue;
         result.push({
-          ...rest,
-          ...(type ? { type } : {}),
+          ...item,
           children: authorizedChildren,
         });
       } else {
-        result.push(rest);
+        result.push(item);
       }
     }
 
     return result;
   };
 
-  const authorizedItems = useMemo(() => filterItems(items), [permissions]);
+  const filterBySearch = (
+    menuItems: MenuItemCustom[],
+    query: string
+  ): MenuItemCustom[] => {
+    if (!query) return menuItems;
+
+    const result: MenuItemCustom[] = [];
+
+    for (const item of menuItems) {
+      const labelMatches = normalizeText(item.label).includes(query);
+
+      if (item.children) {
+        if (labelMatches) {
+          result.push(item);
+        } else {
+          const matchingChildren = filterBySearch(item.children, query);
+          if (matchingChildren.length > 0) {
+            result.push({
+              ...item,
+              children: matchingChildren,
+            });
+          }
+        }
+      } else if (labelMatches) {
+        result.push(item);
+      }
+    }
+
+    return result;
+  };
+
+  const toAntMenuItems = (menuItems: MenuItemCustom[]): AntMenuItem[] =>
+    menuItems.map(({ permission: _permission, children, type, ...rest }) => {
+      if (children) {
+        return {
+          ...rest,
+          ...(type ? { type } : {}),
+          children: toAntMenuItems(children),
+        };
+      }
+      return rest;
+    });
+
+  const authorizedRawItems = useMemo(
+    () => filterByPermission(items),
+    [permissions]
+  );
+
+  const normalizedQuery = normalizeText(menuSearch.trim());
+
+  const { menuItems, searchOpenKeys } = useMemo(() => {
+    const searched = filterBySearch(authorizedRawItems, normalizedQuery);
+    return {
+      menuItems: toAntMenuItems(searched),
+      searchOpenKeys: normalizedQuery ? collectExpandableKeys(searched) : [],
+    };
+  }, [authorizedRawItems, normalizedQuery]);
 
   if (loading) return null;
 
-  return (
-    <StyledSider
-      width={260}
-      collapsed={collapsed}
-      collapsedWidth={0}
-      trigger={null}
-    >
-      <UserDropdownGlobalStyles />
-      <SidebarContent $collapsed={collapsed}>
-        <TopbarHeader>
-          <LogoContainer>
-            <LogoImg src="/logo-servitec.png" alt="Servitec Perú Logo" />
-            <VersionBadge>v0.0.2</VersionBadge>
-          </LogoContainer>
+  const sidebarBody = (
+    <SidebarContent $collapsed={!isMobileOrTablet && collapsed}>
+      <TopbarHeader>
+        <LogoContainer>
+          <LogoImg src="/logo-servitec.png" alt="Servitec Perú Logo" />
+          <VersionBadge>v0.0.2</VersionBadge>
+        </LogoContainer>
 
+        <HeaderActions>
           <IconButton
             icon={<IconBell size={16} stroke={1.75} />}
-            onClick={() => onClickMenu("/notifications")}
+            onClick={() => handleNavigate("/notifications")}
             title="Notificaciones"
           />
-        </TopbarHeader>
+          {isMobileOrTablet && (
+            <IconButton
+              icon={<IconX size={16} stroke={1.75} />}
+              onClick={onCloseMobile}
+              title="Cerrar menú"
+            />
+          )}
+        </HeaderActions>
+      </TopbarHeader>
 
-        <MenuContainer>
+      <SearchBox>
+        <Input
+          size="middle"
+          placeholder="Buscar módulo..."
+          value={menuSearch}
+          onChange={(e) => setMenuSearch(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setMenuSearch("");
+          }}
+          prefix={<IconSearch size={15} stroke={1.75} />}
+          suffix={
+            menuSearch ? (
+              <ClearSearchBtn
+                type="button"
+                onClick={() => setMenuSearch("")}
+                title="Limpiar búsqueda"
+              >
+                <IconX size={13} stroke={2} />
+              </ClearSearchBtn>
+            ) : null
+          }
+        />
+      </SearchBox>
+
+      <MenuContainer>
+        {menuItems.length > 0 ? (
           <Menu
             defaultSelectedKeys={["home"]}
             mode="inline"
-            items={authorizedItems}
+            items={menuItems}
             inlineIndent={12}
+            openKeys={normalizedQuery ? searchOpenKeys : openKeys}
+            onOpenChange={(keys) => {
+              if (!normalizedQuery) setOpenKeys(keys);
+            }}
           />
-        </MenuContainer>
+        ) : (
+          <EmptySearchState>
+            No se encontraron módulos para "{menuSearch}"
+          </EmptySearchState>
+        )}
+      </MenuContainer>
 
-        <Dropdown
-          menu={{ items: userDropdownItems }}
-          trigger={["click"]}
-          align={{ points: ["bl", "br"], offset: [8, 0] }}
-          overlayClassName="servitec-user-dropdown"
+      <Dropdown
+        menu={{ items: userDropdownItems }}
+        trigger={["click"]}
+        align={
+          isMobileOrTablet
+            ? { points: ["bl", "tl"], offset: [0, -6] }
+            : { points: ["bl", "br"], offset: [8, 0] }
+        }
+        overlayClassName="servitec-user-dropdown"
+      >
+        <UserProfileTrigger role="button" tabIndex={0}>
+          <Avatar shape="square" size={32} src={avatarSrc} />
+          <UserInfo>
+            <span className="name">{fullName}</span>
+            <span className="email">{userEmail}</span>
+          </UserInfo>
+          <IconDotsVertical size={16} stroke={1.75} className="dots-icon" />
+        </UserProfileTrigger>
+      </Dropdown>
+    </SidebarContent>
+  );
+
+  return (
+    <>
+      <UserDropdownGlobalStyles />
+      <MobileDrawerGlobalStyles />
+
+      {isMobileOrTablet ? (
+        <Drawer
+          placement="left"
+          open={!collapsed}
+          onClose={onCloseMobile}
+          width={276}
+          closable={false}
+          rootClassName="servitec-mobile-drawer"
+          styles={{ body: { padding: 0 } }}
         >
-          <UserProfileTrigger role="button" tabIndex={0}>
-            <Avatar shape="square" size={32} src={avatarSrc} />
-            <UserInfo>
-              <span className="name">{fullName}</span>
-              <span className="email">{userEmail}</span>
-            </UserInfo>
-            <IconDotsVertical size={16} stroke={1.75} className="dots-icon" />
-          </UserProfileTrigger>
-        </Dropdown>
-      </SidebarContent>
-    </StyledSider>
+          {sidebarBody}
+        </Drawer>
+      ) : (
+        <StyledSider
+          width={260}
+          collapsed={collapsed}
+          collapsedWidth={0}
+          trigger={null}
+        >
+          {sidebarBody}
+        </StyledSider>
+      )}
+    </>
   );
 };
+
+const MobileDrawerGlobalStyles = createGlobalStyle`
+  .servitec-mobile-drawer {
+    .ant-drawer-content {
+      background: ${({ theme }) => theme.colors.bgPrimary} !important;
+      border-right: 1px solid ${({ theme }) => theme.colors.border};
+    }
+
+    .ant-drawer-body {
+      padding: 0 !important;
+      height: 100%;
+      overflow: hidden;
+    }
+  }
+`;
 
 const UserDropdownGlobalStyles = createGlobalStyle`
   .servitec-user-dropdown {
@@ -599,6 +776,12 @@ const TopbarHeader = styled.div`
   margin-bottom: ${({ theme }) => theme.spacing.xs};
 `;
 
+const HeaderActions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+`;
+
 const LogoContainer = styled.div`
   display: flex;
   align-items: center;
@@ -637,6 +820,70 @@ const IconButton = styled(Button)`
     color: ${({ theme }) => theme.colors.fontPrimary};
     border-color: ${({ theme }) => theme.colors.borderHover};
   }
+`;
+
+const SearchBox = styled.div`
+  padding: ${({ theme }) => `${theme.spacing.xs} 0 ${theme.spacing.sm}`};
+  letter-spacing: normal;
+
+  .ant-input-affix-wrapper {
+    background: ${({ theme }) => theme.colors.bgTertiary};
+    border: 1px solid ${({ theme }) => theme.colors.border};
+    border-radius: ${({ theme }) => theme.border_radius.sm};
+    padding: 5px 10px;
+    letter-spacing: normal;
+    transition:
+      border-color ${({ theme }) => theme.transitions.fast},
+      background ${({ theme }) => theme.transitions.fast};
+
+    &:hover,
+    &:focus-within {
+      border-color: ${({ theme }) => theme.colors.borderHover};
+      background: ${({ theme }) => theme.colors.bgSecondary};
+      box-shadow: none;
+    }
+
+    .ant-input-prefix {
+      color: ${({ theme }) => theme.colors.fontTertiary};
+      margin-inline-end: 8px;
+    }
+
+    input.ant-input {
+      background: transparent;
+      color: ${({ theme }) => theme.colors.fontPrimary};
+      font-size: ${({ theme }) => theme.font_sizes.sm};
+      letter-spacing: normal;
+
+      &::placeholder {
+        color: ${({ theme }) => theme.colors.fontTertiary};
+      }
+    }
+  }
+`;
+
+const ClearSearchBtn = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: ${({ theme }) => theme.colors.fontTertiary};
+  padding: 2px;
+  border-radius: ${({ theme }) => theme.border_radius.xs};
+  cursor: pointer;
+
+  &:hover {
+    color: ${({ theme }) => theme.colors.fontPrimary};
+    background: ${({ theme }) => theme.colors.bgHover};
+  }
+`;
+
+const EmptySearchState = styled.div`
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: ${({ theme }) => theme.colors.fontTertiary};
+  letter-spacing: normal;
 `;
 
 const MenuContainer = styled.div`
