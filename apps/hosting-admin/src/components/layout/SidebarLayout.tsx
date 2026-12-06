@@ -1,41 +1,46 @@
 import { type ReactNode, useMemo } from "react";
-import styled from "styled-components";
-import { Avatar, Button, Dropdown, Layout, Menu } from "antd";
+import styled, { createGlobalStyle } from "styled-components";
+import { Avatar, Button, Dropdown, Layout, Menu, type MenuProps } from "antd";
 import {
-  Bell,
-  BookUser,
-  Boxes,
-  Building,
-  ClipboardList,
-  FileText,
-  FolderGit2,
-  Home,
-  Inbox,
-  List,
-  MoreVertical,
-  Package,
-  PlusSquare,
-  QrCode,
-  Search,
-  Settings,
-  ShieldCheck,
-  Sliders,
-  Store,
-  Truck,
-  UserCheck,
-  Users,
-  Wrench,
-} from "lucide-react";
+  IconAddressBook,
+  IconAdjustments,
+  IconBell,
+  IconBuilding,
+  IconBuildingStore,
+  IconClipboardList,
+  IconDotsVertical,
+  IconFileText,
+  IconHome,
+  IconInbox,
+  IconList,
+  IconLogout,
+  IconNotification,
+  IconPackage,
+  IconPackages,
+  IconQrcode,
+  IconSearch,
+  IconServerCog,
+  IconSettings,
+  IconShieldCheck,
+  IconSquarePlus,
+  IconTool,
+  IconTruck,
+  IconUserCheck,
+  IconUserCircle,
+  IconUsers,
+} from "@tabler/icons-react";
 import { usePermissions } from "../../providers/PermissionsProvider.tsx";
 import { useAuthentication } from "../../providers";
 
 const { Sider } = Layout;
 
+type AntMenuItem = NonNullable<MenuProps["items"]>[number];
+
 interface MenuItemCustom {
-  key?: string;
+  key: string;
   label: string;
   icon?: ReactNode;
-  type?: "group" | "divider";
+  type?: "group";
   permission?: string;
   onClick?: () => void;
   children?: MenuItemCustom[];
@@ -61,41 +66,48 @@ export const SidebarLayout = ({
     onNavigateTo("/home");
   };
 
+  const fullName =
+    `${authUser?.firstName || ""} ${authUser?.paternalSurname || ""} ${authUser?.maternalSurname || ""}`.trim() ||
+    "Usuario";
+  const userEmail = authUser?.email || "";
+  const avatarSrc = "https://api.dicebear.com/7.x/avataaars/svg?seed=Servitec";
+
   const items: MenuItemCustom[] = [
     {
       label: "Inicio",
       key: "home",
-      icon: <Home size={16} />,
+      icon: <IconHome size={16} stroke={1.75} />,
       onClick: () => onClickHome(),
     },
     {
       type: "group",
+      key: "group-administration",
       label: "ADMINISTRACIÓN",
       children: [
         {
           label: "Usuarios",
           key: "users",
-          icon: <Users size={16} />,
+          icon: <IconUsers size={16} stroke={1.75} />,
           onClick: () => onClickMenu("/users"),
           permission: "users_view_list",
         },
         {
           label: "Roles y Permisos",
           key: "rolesAndPermissions",
-          icon: <ShieldCheck size={16} />,
+          icon: <IconShieldCheck size={16} stroke={1.75} />,
           permission: "roles_view",
           children: [
             {
               label: "Crear Rol",
               key: "role-new",
-              icon: <PlusSquare size={14} />,
+              icon: <IconSquarePlus size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/roles-and-permissions/new"),
               permission: "roles_create",
             },
             {
               label: "Lista de Roles",
               key: "roles-list",
-              icon: <List size={14} />,
+              icon: <IconList size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/roles-and-permissions"),
               permission: "roles_view",
             },
@@ -104,20 +116,20 @@ export const SidebarLayout = ({
         {
           label: "Configuración",
           key: "settings-group",
-          icon: <Settings size={16} />,
+          icon: <IconSettings size={16} stroke={1.75} />,
           permission: "",
           children: [
             {
               label: "General",
               key: "settings-general",
-              icon: <Sliders size={14} />,
+              icon: <IconAdjustments size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/settings/general"),
               permission: "",
             },
             {
               label: "Sistema",
               key: "settings-system",
-              icon: <FolderGit2 size={14} />,
+              icon: <IconServerCog size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/settings/system"),
               permission: "",
             },
@@ -127,25 +139,26 @@ export const SidebarLayout = ({
     },
     {
       type: "group",
+      key: "group-commercial",
       label: "GESTIÓN COMERCIAL",
       children: [
         {
           label: "Cotizaciones",
           key: "quotations-group",
-          icon: <FileText size={16} />,
+          icon: <IconFileText size={16} stroke={1.75} />,
           permission: "quotes_view_all",
           children: [
             {
               label: "Crear Cotización",
               key: "quotation-new",
-              icon: <PlusSquare size={14} />,
+              icon: <IconSquarePlus size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/quotations/new"),
               permission: "quotes_create",
             },
             {
               label: "Lista de cotizaciones",
               key: "quotations-list",
-              icon: <List size={14} />,
+              icon: <IconList size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/quotations"),
               permission: "quotes_view_all",
             },
@@ -154,13 +167,13 @@ export const SidebarLayout = ({
         {
           label: "Solicitudes de Servicio",
           key: "services-requests-group",
-          icon: <Wrench size={16} />,
+          icon: <IconTool size={16} stroke={1.75} />,
           permission: "service_view_all",
           children: [
             {
               label: "Lista de Solicitudes",
               key: "services-requests-list",
-              icon: <List size={14} />,
+              icon: <IconList size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/services-requests"),
               permission: "service_view_all",
             },
@@ -170,32 +183,33 @@ export const SidebarLayout = ({
     },
     {
       type: "group",
+      key: "group-websites",
       label: "SITIOS WEB",
       children: [
         {
           label: "Contactos",
           key: "web-manager-contacts",
-          icon: <BookUser size={16} />,
+          icon: <IconAddressBook size={16} stroke={1.75} />,
           onClick: () => onClickMenu("/web-manager/contacts"),
           permission: "entry_view_all",
         },
         {
           label: "Clientes",
           key: "web-manager-sites",
-          icon: <Building size={16} />,
+          icon: <IconBuilding size={16} stroke={1.75} />,
           permission: "client_view_all",
           children: [
             {
               label: "Crear Cliente",
               key: "client-new",
-              icon: <PlusSquare size={14} />,
+              icon: <IconSquarePlus size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/web-manager/sites/new"),
               permission: "client_create",
             },
             {
               label: "Lista de Clientes",
               key: "clients-list",
-              icon: <List size={14} />,
+              icon: <IconList size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/web-manager/sites"),
               permission: "client_view_all",
             },
@@ -204,14 +218,14 @@ export const SidebarLayout = ({
         {
           label: "Entradas",
           key: "web-manager-entries",
-          icon: <Inbox size={16} />,
+          icon: <IconInbox size={16} stroke={1.75} />,
           onClick: () => onClickMenu("/web-manager/entries"),
           permission: "entry_view_all",
         },
         {
           label: "Revisión de Webs",
           key: "web-manager-reviews",
-          icon: <Search size={16} />,
+          icon: <IconSearch size={16} stroke={1.75} />,
           onClick: () => onClickMenu("/web-manager/reviews"),
           permission: "website_review_view_all",
         },
@@ -219,30 +233,31 @@ export const SidebarLayout = ({
     },
     {
       type: "group",
+      key: "group-operations",
       label: "OPERACIONES",
       children: [
         {
           label: "Inventario",
           key: "inventory-group",
-          icon: <Boxes size={16} />,
+          icon: <IconPackages size={16} stroke={1.75} />,
           permission: "",
           children: [
             {
               label: "Productos",
               key: "inventory-products-group",
-              icon: <Package size={15} />,
+              icon: <IconPackage size={15} stroke={1.75} />,
               children: [
                 {
                   label: "Agregar Producto",
                   key: "inventory-product-new",
-                  icon: <PlusSquare size={14} />,
+                  icon: <IconSquarePlus size={14} stroke={1.75} />,
                   onClick: () => onClickMenu("/inventory/products/new"),
                   permission: "",
                 },
                 {
                   label: "Lista de Productos",
                   key: "inventory-products-list",
-                  icon: <List size={14} />,
+                  icon: <IconList size={14} stroke={1.75} />,
                   onClick: () => onClickMenu("/inventory/products"),
                   permission: "",
                 },
@@ -251,19 +266,19 @@ export const SidebarLayout = ({
             {
               label: "Sedes / Sucursales",
               key: "inventory-branches-group",
-              icon: <Store size={15} />,
+              icon: <IconBuildingStore size={15} stroke={1.75} />,
               children: [
                 {
                   label: "Agregar Sede",
                   key: "inventory-branch-new",
-                  icon: <PlusSquare size={14} />,
+                  icon: <IconSquarePlus size={14} stroke={1.75} />,
                   onClick: () => onClickMenu("/inventory/branches/new"),
                   permission: "",
                 },
                 {
                   label: "Lista de Sedes",
                   key: "inventory-branches-list",
-                  icon: <List size={14} />,
+                  icon: <IconList size={14} stroke={1.75} />,
                   onClick: () => onClickMenu("/inventory/branches"),
                   permission: "",
                 },
@@ -274,20 +289,20 @@ export const SidebarLayout = ({
         {
           label: "Proveedores",
           key: "suppliers",
-          icon: <Truck size={16} />,
+          icon: <IconTruck size={16} stroke={1.75} />,
           permission: "suppliers_view_all",
           children: [
             {
               label: "Crear Proveedor",
               key: "supplier-new",
-              icon: <PlusSquare size={14} />,
+              icon: <IconSquarePlus size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/suppliers/new"),
               permission: "suppliers_create",
             },
             {
               label: "Lista de Proveedores",
               key: "suppliers-list",
-              icon: <List size={14} />,
+              icon: <IconList size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/suppliers"),
               permission: "suppliers_view_all",
             },
@@ -296,20 +311,20 @@ export const SidebarLayout = ({
         {
           label: "Asistencias",
           key: "assistances-group",
-          icon: <UserCheck size={16} />,
+          icon: <IconUserCheck size={16} stroke={1.75} />,
           permission: "assist_view_all",
           children: [
             {
               label: "Marcar asistencia",
               key: "assistance-new",
-              icon: <PlusSquare size={14} />,
+              icon: <IconSquarePlus size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/assistances/assistance"),
               permission: "assist_mark_self",
             },
             {
               label: "Lista de asistencias",
               key: "assistances-list",
-              icon: <ClipboardList size={14} />,
+              icon: <IconClipboardList size={14} stroke={1.75} />,
               onClick: () => onClickMenu("/assistances"),
               permission: "assist_view_all",
             },
@@ -318,25 +333,25 @@ export const SidebarLayout = ({
         {
           label: "Herramientas",
           key: "tools-group",
-          icon: <Wrench size={16} />,
+          icon: <IconTool size={16} stroke={1.75} />,
           permission: "",
           children: [
             {
               label: "Códigos QR",
               key: "tool-qr",
-              icon: <QrCode size={15} />,
+              icon: <IconQrcode size={15} stroke={1.75} />,
               children: [
                 {
                   label: "Crear Código QR",
                   key: "tool-qr-new",
-                  icon: <PlusSquare size={14} />,
+                  icon: <IconSquarePlus size={14} stroke={1.75} />,
                   onClick: () => onClickMenu("/tools/qr-generator/new"),
                   permission: "",
                 },
                 {
                   label: "Lista de Códigos QR",
                   key: "tool-qr-list",
-                  icon: <List size={14} />,
+                  icon: <IconList size={14} stroke={1.75} />,
                   onClick: () => onClickMenu("/tools/qr-generator"),
                   permission: "",
                 },
@@ -348,32 +363,71 @@ export const SidebarLayout = ({
     },
   ];
 
-  const filterItems = (menuItems: MenuItemCustom[]): MenuItemCustom[] => {
-    return menuItems
-      .filter((item) => {
-        if (!item.permission || item.permission === "") return true;
-        return hasPermission(item.permission);
-      })
-      .map((item) => {
-        if (item.children) {
-          const authorizedChildren = filterItems(item.children);
-          return {
-            ...item,
-            children: authorizedChildren,
-          };
-        }
-        return item;
-      })
-      .filter((item) => {
-        if (
-          item.type === "group" &&
-          item.children &&
-          item.children.length === 0
-        )
-          return false;
-        if (item.children && item.children.length === 0) return false;
-        return true;
-      });
+  const userDropdownItems: MenuProps["items"] = [
+    {
+      key: "user-info",
+      disabled: true,
+      className: "user-dropdown-header",
+      label: (
+        <DropdownHeaderContainer>
+          <Avatar shape="square" size={32} src={avatarSrc} />
+          <UserInfo>
+            <span className="name">{fullName}</span>
+            <span className="email">{userEmail}</span>
+          </UserInfo>
+        </DropdownHeaderContainer>
+      ),
+    },
+    { type: "divider" },
+    {
+      key: "profile",
+      icon: <IconUserCircle size={16} stroke={1.75} />,
+      label: "Perfil",
+      onClick: () => onClickMenu("/profile"),
+    },
+    {
+      key: "notifications",
+      icon: <IconNotification size={16} stroke={1.75} />,
+      label: "Notificaciones",
+      onClick: () => onClickMenu("/notifications"),
+    },
+    { type: "divider" },
+    {
+      key: "logout",
+      danger: true,
+      icon: <IconLogout size={16} stroke={1.75} />,
+      label: "Cerrar sesión",
+    },
+  ];
+
+  const filterItems = (menuItems: MenuItemCustom[]): AntMenuItem[] => {
+    const result: AntMenuItem[] = [];
+
+    for (const item of menuItems) {
+      if (
+        item.permission &&
+        item.permission !== "" &&
+        !hasPermission(item.permission)
+      ) {
+        continue;
+      }
+
+      const { permission: _permission, children, type, ...rest } = item;
+
+      if (children) {
+        const authorizedChildren = filterItems(children);
+        if (authorizedChildren.length === 0) continue;
+        result.push({
+          ...rest,
+          ...(type ? { type } : {}),
+          children: authorizedChildren,
+        });
+      } else {
+        result.push(rest);
+      }
+    }
+
+    return result;
   };
 
   const authorizedItems = useMemo(() => filterItems(items), [permissions]);
@@ -387,6 +441,7 @@ export const SidebarLayout = ({
       collapsedWidth={0}
       trigger={null}
     >
+      <UserDropdownGlobalStyles />
       <SidebarContent $collapsed={collapsed}>
         <TopbarHeader>
           <LogoContainer>
@@ -395,7 +450,7 @@ export const SidebarLayout = ({
           </LogoContainer>
 
           <IconButton
-            icon={<Bell size={16} />}
+            icon={<IconBell size={16} stroke={1.75} />}
             onClick={() => onClickMenu("/notifications")}
             title="Notificaciones"
           />
@@ -410,30 +465,76 @@ export const SidebarLayout = ({
           />
         </MenuContainer>
 
-        <UserProfileFooter>
-          <Avatar src="https://api.dicebear.com/7.x/avataaars/svg?seed=Servitec" />
-          <UserInfo>
-            <span className="name">{`${authUser?.firstName || ""} ${authUser?.paternalSurname || ""} ${authUser?.maternalSurname || ""}`}</span>
-            <span className="email">{authUser?.email}</span>
-          </UserInfo>
-          <Dropdown
-            menu={{
-              items: [
-                { key: "profile", label: "Perfil" },
-                { key: "logout", label: "Cerrar sesión", danger: true },
-              ],
-            }}
-            trigger={["click"]}
-          >
-            <IconButton icon={<MoreVertical size={16} />} />
-          </Dropdown>
-        </UserProfileFooter>
+        <Dropdown
+          menu={{ items: userDropdownItems }}
+          trigger={["click"]}
+          align={{ points: ["bl", "br"], offset: [8, 0] }}
+          overlayClassName="servitec-user-dropdown"
+        >
+          <UserProfileTrigger role="button" tabIndex={0}>
+            <Avatar shape="square" size={32} src={avatarSrc} />
+            <UserInfo>
+              <span className="name">{fullName}</span>
+              <span className="email">{userEmail}</span>
+            </UserInfo>
+            <IconDotsVertical size={16} stroke={1.75} className="dots-icon" />
+          </UserProfileTrigger>
+        </Dropdown>
       </SidebarContent>
     </StyledSider>
   );
 };
 
-/* --- ESTILOS --- */
+const UserDropdownGlobalStyles = createGlobalStyle`
+  .servitec-user-dropdown {
+    min-width: 224px;
+    letter-spacing: normal;
+
+    .ant-dropdown-menu {
+      padding: 4px;
+      border-radius: ${({ theme }) => theme.border_radius.md};
+      border: 1px solid ${({ theme }) => theme.colors.border};
+      letter-spacing: normal;
+    }
+
+    .ant-dropdown-menu-item {
+      border-radius: ${({ theme }) => theme.border_radius.sm};
+      padding: 7px 10px;
+      gap: 8px;
+      font-size: ${({ theme }) => theme.font_sizes.sm};
+      letter-spacing: normal;
+
+      .ant-dropdown-menu-item-icon {
+        margin-inline-end: 0;
+        color: ${({ theme }) => theme.colors.fontSecondary};
+      }
+
+      &.ant-dropdown-menu-item-danger .ant-dropdown-menu-item-icon {
+        color: inherit;
+      }
+    }
+
+    .ant-dropdown-menu-item-disabled.user-dropdown-header {
+      cursor: not-allowed !important;
+      opacity: 1;
+      padding: 6px 8px;
+      background: transparent !important;
+
+      * {
+        cursor: not-allowed !important;
+      }
+
+      &:hover {
+        background: transparent !important;
+      }
+    }
+
+    .ant-dropdown-menu-item-divider {
+      margin-block: 4px;
+      background-color: ${({ theme }) => theme.colors.divider};
+    }
+  }
+`;
 
 const StyledSider = styled(Sider)`
   background: transparent;
@@ -441,6 +542,7 @@ const StyledSider = styled(Sider)`
   position: sticky;
   top: 0;
   overflow: hidden;
+  letter-spacing: normal;
   transition: all ${({ theme }) => theme.transitions.normal};
 
   .ant-layout-sider-children {
@@ -457,6 +559,7 @@ const SidebarContent = styled.div<{ $collapsed: boolean }>`
   flex-direction: column;
   height: 100%;
   padding: ${({ theme }) => theme.spacing.sm};
+  letter-spacing: normal;
   opacity: ${({ $collapsed }) => ($collapsed ? 0 : 1)};
   visibility: ${({ $collapsed }) => ($collapsed ? "hidden" : "visible")};
   transition:
@@ -491,6 +594,7 @@ const VersionBadge = styled.span`
   border-radius: ${({ theme }) => theme.border_radius.xs};
   font-size: 10px;
   font-weight: ${({ theme }) => theme.font_weight.medium};
+  letter-spacing: normal;
   border: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
@@ -520,13 +624,14 @@ const MenuContainer = styled.div`
   .ant-menu {
     background: transparent;
     border-inline-end: none;
+    letter-spacing: normal;
 
     .ant-menu-item-group-title {
       color: ${({ theme }) => theme.colors.fontTertiary};
       font-size: 11px;
       font-weight: ${({ theme }) => theme.font_weight.semibold};
-      letter-spacing: 0.5px;
-      padding: ${({ theme }) => `${theme.spacing.xs}${theme.spacing.md}`};
+      letter-spacing: normal;
+      padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.md}`};
       margin-top: ${({ theme }) => theme.spacing.xs};
     }
 
@@ -538,6 +643,7 @@ const MenuContainer = styled.div`
       margin-block: 2px;
       border-radius: ${({ theme }) => theme.border_radius.sm};
       font-size: ${({ theme }) => theme.font_sizes.sm};
+      letter-spacing: normal;
 
       &:hover {
         color: ${({ theme }) => theme.colors.fontPrimary};
@@ -566,13 +672,48 @@ const MenuContainer = styled.div`
   }
 `;
 
-const UserProfileFooter = styled.div`
+const UserProfileTrigger = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.sm};
-  padding-top: ${({ theme }) => theme.spacing.sm};
+  padding: ${({ theme }) => theme.spacing.xs};
   margin-top: auto;
   border-top: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.border_radius.sm};
+  cursor: pointer;
+  letter-spacing: normal;
+  transition: background ${({ theme }) => theme.transitions.fast};
+
+  .ant-avatar {
+    border-radius: ${({ theme }) => theme.border_radius.sm};
+    flex-shrink: 0;
+  }
+
+  .dots-icon {
+    color: ${({ theme }) => theme.colors.fontSecondary};
+    flex-shrink: 0;
+  }
+
+  &:hover,
+  &.ant-dropdown-open {
+    background: ${({ theme }) => theme.colors.bgHover};
+
+    .dots-icon {
+      color: ${({ theme }) => theme.colors.fontPrimary};
+    }
+  }
+`;
+
+const DropdownHeaderContainer = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+  letter-spacing: normal;
+
+  .ant-avatar {
+    border-radius: ${({ theme }) => theme.border_radius.sm};
+    flex-shrink: 0;
+  }
 `;
 
 const UserInfo = styled.div`
@@ -580,11 +721,14 @@ const UserInfo = styled.div`
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  line-height: 1.25;
+  letter-spacing: normal;
 
   .name {
     color: ${({ theme }) => theme.colors.fontPrimary};
     font-size: ${({ theme }) => theme.font_sizes.sm};
     font-weight: ${({ theme }) => theme.font_weight.medium};
+    letter-spacing: normal;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -593,6 +737,7 @@ const UserInfo = styled.div`
   .email {
     color: ${({ theme }) => theme.colors.fontTertiary};
     font-size: 11px;
+    letter-spacing: normal;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
