@@ -272,7 +272,7 @@ const ItemHeader = styled.div`
 const ItemBadge = styled.span`
   ${({ theme }) => css`
     font-size: 12px;
-    font-weight: ${theme.font_weight.semibold};
+    font-weight: ${theme.font_weight.semisemibold};
     color: ${theme.colors.fontSecondary};
     background: ${theme.colors.bgTertiary};
     border: 1px solid ${theme.colors.border};
@@ -342,7 +342,7 @@ const GrandTotalBadge = styled.div`
 
     .amount {
       font-size: 18px;
-      font-weight: ${theme.font_weight.bold};
+      font-weight: ${theme.font_weight.semibold};
       color: #4ade80;
     }
   `}

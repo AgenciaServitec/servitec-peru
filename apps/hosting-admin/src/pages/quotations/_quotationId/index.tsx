@@ -827,7 +827,7 @@ const ResponsivePageTitle = styled(Title)`
   ${({ theme }) => css`
     margin: 0 !important;
     font-size: clamp(1.35rem, 2.5vw, 1.85rem) !important;
-    font-weight: ${theme.font_weight.bold} !important;
+    font-weight: ${theme.font_weight.semibold} !important;
     line-height: 1.25 !important;
     color: ${theme.colors.fontPrimary} !important;
   `}
