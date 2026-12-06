@@ -4,10 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6cb450b8-cf1a-4c58-807c-4523a42538b8" name="Changes" comment="feat(commissions): add sales commissions module with voucher upload and management">
+    <list default="true" id="6cb450b8-cf1a-4c58-807c-4523a42538b8" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/AdminLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/AdminLayout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/SidebarLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/SidebarLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/suppliers/SuppliersTable.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/suppliers/SuppliersTable.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/suppliers/_supplierId/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/suppliers/_supplierId/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/suppliers/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/suppliers/index.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -48,73 +49,73 @@
       </list>
     </option>
   </component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/AgenciaServitec/servitec-peru.git&quot;,
-    &quot;accountId&quot;: &quot;eed1d776-978f-4f57-88e8-2aa6e801d3a7&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/AgenciaServitec/servitec-peru.git",
+    "accountId": "5cde02e1-ce8a-4c67-b366-5fdc82ca8c42"
   }
-}</component>
+}]]></component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="2.0209917990024033" />
-      <entry key="MS500" value="3.866315342965305" />
-      <entry key="S2" value="4.6696040184360585" />
-      <entry key="S5" value="4.863529427040154" />
-      <entry key="S10" value="4.931023091579964" />
-      <entry key="S30" value="4.987221568932526" />
-      <entry key="S60" value="5.270464315229384" />
-      <entry key="M2" value="6.802246887431291" />
-      <entry key="M5" value="11.357185824703215" />
-      <entry key="M10" value="15.51573280746342" />
-      <entry key="M15" value="18.089640244024526" />
-      <entry key="M30" value="23.8950644016971" />
-      <entry key="H1" value="33.07492729022426" />
-      <entry key="H2" value="43.76576136162723" />
-      <entry key="H4" value="52.5063982147744" />
-      <entry key="D1" value="62.58851737771206" />
-      <entry key="W1" value="64.64635055572647" />
+      <entry key="MS100" value="1.1623699143087678" />
+      <entry key="MS500" value="3.371885030988303" />
+      <entry key="S2" value="6.321702252869513" />
+      <entry key="S5" value="8.449104890102966" />
+      <entry key="S10" value="9.5656096395096" />
+      <entry key="S30" value="10.487867131720055" />
+      <entry key="S60" value="10.923143416178014" />
+      <entry key="M2" value="11.837136623371354" />
+      <entry key="M5" value="13.848621709112114" />
+      <entry key="M10" value="17.128177900620937" />
+      <entry key="M15" value="20.43212902163211" />
+      <entry key="M30" value="28.56726854575158" />
+      <entry key="H1" value="40.21348411229701" />
+      <entry key="H2" value="53.51821496885234" />
+      <entry key="H4" value="64.63425100349443" />
+      <entry key="D1" value="77.79751533355257" />
+      <entry key="W1" value="80.5290690670961" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="6.902976499091762E-276" />
-      <entry key="S2" value="1.887727842399352E-69" />
-      <entry key="S5" value="4.528420091746622E-28" />
-      <entry key="S10" value="2.9627025778406916E-14" />
-      <entry key="S30" value="4.8943303776575396E-5" />
-      <entry key="S60" value="0.009898042002213685" />
-      <entry key="M2" value="0.14575261997779043" />
-      <entry key="M5" value="0.944630190567438" />
-      <entry key="M10" value="2.2113517215631564" />
-      <entry key="M15" value="3.1504452972522334" />
-      <entry key="M30" value="5.036891219194691" />
-      <entry key="H1" value="7.275463499069626" />
-      <entry key="H2" value="9.39710148260327" />
-      <entry key="H4" value="10.948547468980053" />
-      <entry key="D1" value="12.615791442530778" />
-      <entry key="W1" value="12.943959959242859" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="1.458265169653643E-304" />
+      <entry key="S5" value="4.0841864225697054E-122" />
+      <entry key="S10" value="2.8136331986706708E-61" />
+      <entry key="S30" value="1.0364612978856795E-20" />
+      <entry key="S60" value="1.4403870112671615E-10" />
+      <entry key="M2" value="1.7582528182039106E-5" />
+      <entry key="M5" value="0.025576893929471003" />
+      <entry key="M10" value="0.3638738234556004" />
+      <entry key="M15" value="0.9460206217052489" />
+      <entry key="M30" value="2.7601132486114586" />
+      <entry key="H1" value="5.385708346605366" />
+      <entry key="H2" value="8.085092622164957" />
+      <entry key="H4" value="10.155517220500817" />
+      <entry key="D1" value="12.458681718595864" />
+      <entry key="W1" value="12.92080802058801" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.9124291498566526" />
-      <entry key="MS500" value="3.83203120236169" />
-      <entry key="S2" value="4.659734881307173" />
-      <entry key="S5" value="4.859457652681935" />
-      <entry key="S10" value="4.928965651701723" />
-      <entry key="S30" value="4.986561506709111" />
-      <entry key="S60" value="5.279589049760474" />
-      <entry key="M2" value="6.945403225583634" />
-      <entry key="M5" value="12.296312819070286" />
-      <entry key="M10" value="17.721416589838135" />
-      <entry key="M15" value="21.234845185368815" />
-      <entry key="M30" value="28.927430246109505" />
-      <entry key="H1" value="40.34669927641981" />
-      <entry key="H2" value="53.160295843805585" />
-      <entry key="H4" value="63.45339652203776" />
-      <entry key="D1" value="75.20400324182829" />
-      <entry key="W1" value="77.59026553429892" />
+      <entry key="MS100" value="0.22926074107609462" />
+      <entry key="MS500" value="2.9473586898092776" />
+      <entry key="S2" value="6.188987390537047" />
+      <entry key="S5" value="8.392250738762055" />
+      <entry key="S10" value="9.53635992110799" />
+      <entry key="S30" value="10.477907126786683" />
+      <entry key="S60" value="10.918127725916147" />
+      <entry key="M2" value="11.834622588259059" />
+      <entry key="M5" value="13.873021813512441" />
+      <entry key="M10" value="17.490600701508786" />
+      <entry key="M15" value="21.376229259813535" />
+      <entry key="M30" value="31.324727904937532" />
+      <entry key="H1" value="45.59637257185377" />
+      <entry key="H2" value="61.601055333220806" />
+      <entry key="H4" value="74.78830943075438" />
+      <entry key="D1" value="90.25589163734055" />
+      <entry key="W1" value="93.4498316671556" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -175,7 +176,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-9b0f141eb926-JavaScript-WS-253.33813.66" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-WS-262.10968.77" />
       </set>
     </attachedChunks>
   </component>
@@ -240,14 +241,7 @@
       <workItem from="1791222729186" duration="24584000" />
       <workItem from="1791572468800" duration="4136000" />
       <workItem from="1791847345811" duration="3128000" />
-    </task>
-    <task id="LOCAL-00084" summary="refactored endpoint entries">
-      <option name="closed" value="true" />
-      <created>1778887223948</created>
-      <option name="number" value="00084" />
-      <option name="presentableId" value="LOCAL-00084" />
-      <option name="project" value="LOCAL" />
-      <updated>1778887223948</updated>
+      <workItem from="1796587510333" duration="1946000" />
     </task>
     <task id="LOCAL-00085" summary="refactored entries module">
       <option name="closed" value="true" />
@@ -633,7 +627,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796539254087</updated>
     </task>
-    <option name="localTasksCounter" value="133" />
+    <task id="LOCAL-00133" summary="feat(sidebar): add module search filter and responsive mobile drawer">
+      <option name="closed" value="true" />
+      <created>1796540573237</created>
+      <option name="number" value="00133" />
+      <option name="presentableId" value="LOCAL-00133" />
+      <option name="project" value="LOCAL" />
+      <updated>1796540573237</updated>
+    </task>
+    <option name="localTasksCounter" value="134" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -651,7 +653,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="fix(mailer): parse bcc emails string into array for admin contact entry" />
     <MESSAGE value="refactored avatar size" />
     <MESSAGE value="updated order in entries" />
     <MESSAGE value="style(bubbles): add vertical scroll to container and hide scrollbar" />
@@ -676,6 +677,7 @@
     <MESSAGE value="feat(users): redesign user attendances panel with clipboard screenshot export and summary card" />
     <MESSAGE value="feat(quotations): redesign quotation form layout, auto-growing editors, and migrate icons to tabler" />
     <MESSAGE value="feat(commissions): add sales commissions module with voucher upload and management" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat(commissions): add sales commissions module with voucher upload and management" />
+    <MESSAGE value="feat(sidebar): add module search filter and responsive mobile drawer" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(sidebar): add module search filter and responsive mobile drawer" />
   </component>
 </project>
