@@ -9,3 +9,4 @@ export * from "./entries.ts";
 export * from "./counters.ts";
 export * from "./contacts.ts";
 export * from "./qrCodes.ts";
+export * from "./commissions.ts";

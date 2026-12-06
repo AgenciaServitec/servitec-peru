@@ -27,3 +27,5 @@ export * from "./inventory/products";
 export * from "./inventory/products/productId";
 export * from "./inventory/branches";
 export * from "./inventory/branches/branchId";
+export * from "./commissions";
+export * from "./commissions/_commissionId";

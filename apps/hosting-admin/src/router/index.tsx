@@ -2,7 +2,6 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import * as A from "../pages";
 import { AdminLayout, PublicLayout } from "../components";
 import { PrivateRoute } from "./PrivateRoute";
-import { ProductsIntegrations } from "../pages";
 
 export function Router() {
   return (
@@ -228,6 +227,22 @@ export function Router() {
           element={
             <AdminLayout>
               <A.BranchIntegration />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="commissions"
+          element={
+            <AdminLayout>
+              <A.CommissionsIntegration />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="commissions/:commissionId"
+          element={
+            <AdminLayout>
+              <A.CommissionIntegration />
             </AdminLayout>
           }
         />
