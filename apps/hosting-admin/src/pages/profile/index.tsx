@@ -1,20 +1,19 @@
-import React from "react";
+import React, { useMemo } from "react";
+import {
+  IconBuilding,
+  IconFaceId,
+  IconMail,
+  IconPencil,
+  IconUserCog,
+} from "@tabler/icons-react";
 import { Image, Tabs } from "antd";
-import { ProfileDataForm } from "./ProfileDataForm";
-import { ProfileImageModal, type ProfileImageType } from "./ProfileImageModal";
-import { ModalProvider, useAuthentication, useModal } from "../../providers";
-import { useDevice, useQueryString } from "../../hooks";
 import styled, { css } from "styled-components";
+import { useDevice, useQueryString } from "../../hooks";
 import { PhotoNoFound } from "../../images";
-import { Building2, Mail, Pencil } from "lucide-react";
-
-const items = [
-  {
-    key: "profile_edit",
-    label: "Configuración de Cuenta",
-    children: <ProfileDataForm />,
-  },
-];
+import { ModalProvider, useAuthentication, useModal } from "../../providers";
+import { ProfileDataForm } from "./ProfileDataForm";
+import { ProfileFaceBiometrics } from "./ProfileFaceBiometrics";
+import { ProfileImageModal, type ProfileImageType } from "./ProfileImageModal";
 
 export const Profile = () => {
   return (
@@ -28,7 +27,7 @@ const ProfileContent = () => {
   const { authUser } = useAuthentication();
   const { onShowModal, onCloseModal } = useModal();
   const { isTablet } = useDevice();
-  const [dataEdit] = useQueryString("dataEdit", "profile_edit");
+  const [dataEdit, setDataEdit] = useQueryString("dataEdit", "profile_edit");
 
   const coverUrl =
     authUser?.coverPhoto?.url || authUser?.coverPhoto?.thumbUrl || null;
@@ -62,6 +61,34 @@ const ProfileContent = () => {
     });
   };
 
+  const tabItems = useMemo(
+    () => [
+      {
+        key: "profile_edit",
+        label: (
+          <TabLabel>
+            <IconUserCog size={16} stroke={1.85} />
+            <span>Configuración de Cuenta</span>
+          </TabLabel>
+        ),
+        children: <ProfileDataForm />,
+      },
+      {
+        key: "face_biometrics",
+        label: (
+          <TabLabel>
+            <IconFaceId size={16} stroke={1.85} />
+            <span>Registro Facial</span>
+          </TabLabel>
+        ),
+        children: (
+          <ProfileFaceBiometrics isActive={dataEdit === "face_biometrics"} />
+        ),
+      },
+    ],
+    [dataEdit]
+  );
+
   return (
     <PageWrapper>
       <HeaderCard>
@@ -72,7 +99,7 @@ const ProfileContent = () => {
             aria-label="Editar imagen de portada"
             onClick={(e) => handleOpenImageModal(e, "cover")}
           >
-            <Pencil size={15} />
+            <IconPencil size={15} stroke={2} />
           </EditIconButton>
         </Banner>
 
@@ -85,7 +112,7 @@ const ProfileContent = () => {
               aria-label="Editar foto de perfil"
               onClick={(e) => handleOpenImageModal(e, "profile")}
             >
-              <Pencil size={14} />
+              <IconPencil size={14} stroke={2} />
             </EditIconButton>
 
             <Image
@@ -113,11 +140,13 @@ const ProfileContent = () => {
 
             <SubInfoRow>
               <span>
-                <Building2 size={14} /> {authUser?.workPlace || "Servitec Perú"}
+                <IconBuilding size={15} stroke={1.75} />
+                {authUser?.workPlace || "Servitec Perú"}
               </span>
               <span className="dot">•</span>
               <span>
-                <Mail size={14} /> {authUser?.email || "Sin correo"}
+                <IconMail size={15} stroke={1.75} />
+                {authUser?.email || "Sin correo"}
               </span>
             </SubInfoRow>
           </UserTitles>
@@ -125,11 +154,23 @@ const ProfileContent = () => {
       </HeaderCard>
 
       <TabsSection>
-        <Tabs type="card" items={items} defaultActiveKey={dataEdit} />
+        <Tabs
+          type="card"
+          items={tabItems}
+          activeKey={dataEdit}
+          onChange={(key) => setDataEdit(key)}
+        />
       </TabsSection>
     </PageWrapper>
   );
 };
+
+const TabLabel = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: normal;
+`;
 
 const EditIconButton = styled.button<{ $isAvatar?: boolean }>`
   ${({ theme, $isAvatar }) => css`
@@ -290,19 +331,6 @@ const UserTitles = styled.div`
         font-weight: ${theme.font_weight.large};
         color: ${theme.colors.fontPrimary};
         line-height: 1.2;
-      }
-
-      .pro-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        background: ${theme.colors.primary};
-        color: ${theme.mode === "dark" ? "#000000" : "#ffffff"};
-        font-size: 11px;
-        font-weight: ${theme.font_weight.large};
-        padding: 3px 10px;
-        border-radius: ${theme.border_radius.full};
-        letter-spacing: 0.5px;
       }
     }
   `}

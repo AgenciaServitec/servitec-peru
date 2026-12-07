@@ -23,14 +23,13 @@ const LayoutContainer = styled(Layout)`
     align-items: center;
     justify-content: center;
 
-    /* Degradado premium usando tus tokens actuales */
     background: ${theme.mode === "dark"
       ? `linear-gradient(135deg, ${theme.colors.bgPrimary} 0%, ${theme.colors.bgTertiary} 100%)`
       : `linear-gradient(135deg, ${theme.colors.bgTertiary} 0%, ${theme.colors.bgPrimary} 100%)`} !important;
 
     .public-content-wrapper {
       width: 100%;
-      max-width: 450px; /* Ancho estándar para formularios de login profesional */
+      //max-width: 450px;
       padding: ${theme.spacing.lg};
       display: flex;
       flex-direction: column;
