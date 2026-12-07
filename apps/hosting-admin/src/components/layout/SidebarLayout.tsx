@@ -109,7 +109,10 @@ export const SidebarLayout = ({
     `${authUser?.firstName || ""} ${authUser?.paternalSurname || ""} ${authUser?.maternalSurname || ""}`.trim() ||
     "Usuario";
   const userEmail = authUser?.email || "";
-  const avatarSrc = "https://api.dicebear.com/7.x/avataaars/svg?seed=Servitec";
+  const avatarSrc =
+    authUser?.profilePhoto?.url ||
+    authUser?.profilePhoto?.thumbUrl ||
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Servitec";
 
   const items: MenuItemCustom[] = [
     {
@@ -431,7 +434,9 @@ export const SidebarLayout = ({
       className: "user-dropdown-header",
       label: (
         <DropdownHeaderContainer>
-          <Avatar shape="square" size={32} src={avatarSrc} />
+          <Avatar shape="square" size={32} src={avatarSrc}>
+            {fullName.charAt(0).toUpperCase()}
+          </Avatar>
           <UserInfo>
             <span className="name">{fullName}</span>
             <span className="email">{userEmail}</span>
@@ -628,7 +633,9 @@ export const SidebarLayout = ({
         overlayClassName="servitec-user-dropdown"
       >
         <UserProfileTrigger role="button" tabIndex={0}>
-          <Avatar shape="square" size={32} src={avatarSrc} />
+          <Avatar shape="square" size={32} src={avatarSrc}>
+            {fullName.charAt(0).toUpperCase()}
+          </Avatar>
           <UserInfo>
             <span className="name">{fullName}</span>
             <span className="email">{userEmail}</span>
