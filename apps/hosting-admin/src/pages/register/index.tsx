@@ -1,20 +1,26 @@
 import { useState } from "react";
-import styled from "styled-components";
+import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { PersonalInformation } from "./PersonalInformation.tsx";
+import styled, { css, keyframes } from "styled-components";
 import { AccessData } from "./AccessData.tsx";
+import { PersonalInformation } from "./PersonalInformation.tsx";
 
 interface Step1Form {
   dni: string;
   [key: string]: any;
 }
 
+const STEP_LABELS = [
+  "Paso 1 de 2 · Datos de identificación",
+  "Paso 2 de 2 · Información personal",
+];
+
 export function Register() {
   const [currentStep, setCurrentStep] = useState(0);
   const [step1Data, setStep1Data] = useState<Step1Form | null>(null);
 
-  const nextStep = () => setCurrentStep((prev) => prev + 1);
-  const prevStep = () => setCurrentStep((prev) => prev - 1);
+  const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, 1));
+  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
 
   const onSubmitAccessData = (user: Step1Form) => {
     setStep1Data(user);
@@ -23,30 +29,47 @@ export function Register() {
 
   return (
     <CenteredRegisterLayout>
-      <FormContainer>
+      <AmbientBackground aria-hidden="true">
+        <SubtleGrid />
+        <AmbientOrb $variant="amber" />
+        <AmbientOrb $variant="cobalt" />
+      </AmbientBackground>
+
+      <FormContainer
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      >
         <LogoWrapper>
           <LogoImage src="/logo-servitec.png" alt="Servitec Logo" />
         </LogoWrapper>
 
         <StepsContent className="step-content-container">
-          {currentStep === 0 && <AccessData onNext={onSubmitAccessData} />}
-          {currentStep === 1 && (
-            <PersonalInformation
-              onBack={prevStep}
-              currentStep={currentStep}
-              step1Data={step1Data}
-            />
-          )}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentStep}
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+            >
+              {currentStep === 0 && <AccessData onNext={onSubmitAccessData} />}
+              {currentStep === 1 && (
+                <PersonalInformation
+                  onBack={prevStep}
+                  currentStep={currentStep}
+                  step1Data={step1Data}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </StepsContent>
 
         <StepIndicatorSection>
           <ProgressBarContainer>
-            <ProgressFillBar step={currentStep} />
+            <ProgressFillBar $step={currentStep} />
           </ProgressBarContainer>
-          <ProgressTextLabel>
-            {currentStep === 0 && "Paso 1 de 2: Datos de identificación"}
-            {currentStep === 1 && "Paso 2 de 2: Información personal"}
-          </ProgressTextLabel>
+          <ProgressTextLabel>{STEP_LABELS[currentStep]}</ProgressTextLabel>
         </StepIndicatorSection>
 
         <LoginLink>
@@ -57,7 +80,27 @@ export function Register() {
   );
 }
 
+const floatAmber = keyframes`
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(35px, -25px, 0) scale(1.08);
+  }
+`;
+
+const floatCobalt = keyframes`
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-30px, 30px, 0) scale(1.06);
+  }
+`;
+
 const CenteredRegisterLayout = styled.div`
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,24 +111,73 @@ const CenteredRegisterLayout = styled.div`
   box-sizing: border-box;
 `;
 
-const FormContainer = styled.div`
+const AmbientBackground = styled.div`
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+`;
+
+const SubtleGrid = styled.div`
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(
+    ellipse 65% 60% at 50% 50%,
+    #000 35%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 65% 60% at 50% 50%,
+    #000 35%,
+    transparent 100%
+  );
+`;
+
+const AmbientOrb = styled.div<{ $variant: "amber" | "cobalt" }>`
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(95px);
+  will-change: transform;
+
+  ${({ $variant }) =>
+    $variant === "amber"
+      ? css`
+          width: 380px;
+          height: 380px;
+          top: 12%;
+          left: 22%;
+          background: rgba(245, 158, 11, 0.14);
+          animation: ${floatAmber} 14s ease-in-out infinite;
+        `
+      : css`
+          width: 420px;
+          height: 420px;
+          bottom: 10%;
+          right: 20%;
+          background: rgba(37, 99, 235, 0.13);
+          animation: ${floatCobalt} 17s ease-in-out infinite;
+        `}
+
+  @media (max-width: 640px) {
+    width: 240px;
+    height: 240px;
+    filter: blur(75px);
+  }
+`;
+
+const FormContainer = styled(motion.div)`
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 380px;
+  max-width: 390px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: fadeInContainer 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-
-  @keyframes fadeInContainer {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
 `;
 
 const LogoWrapper = styled.div`
@@ -96,7 +188,7 @@ const LogoWrapper = styled.div`
 `;
 
 const LogoImage = styled.img`
-  max-height: 36px;
+  max-height: 38px;
   width: auto;
   object-fit: contain;
 `;
@@ -108,10 +200,10 @@ const StepsContent = styled.div`
   .security-info-box,
   div[style*="border: 1px dashed"],
   div[style*="border-style: dashed"] {
-    border: 1px dashed #27272a !important;
-    background: #141416 !important;
-    border-radius: 6px !important;
-    transition: all 0.3s ease;
+    border: 1px solid rgba(245, 158, 11, 0.24) !important;
+    background: rgba(24, 24, 27, 0.85) !important;
+    border-radius: 8px !important;
+    transition: all 0.25s ease;
   }
 `;
 
@@ -120,48 +212,49 @@ const StepIndicatorSection = styled.div`
   margin-bottom: 1.8em;
   display: flex;
   flex-direction: column;
-  gap: 0.6em;
+  gap: 0.65em;
 `;
 
 const ProgressBarContainer = styled.div`
   width: 100%;
-  height: 3px;
-  background: #18181b;
-  border-radius: 2px;
+  height: 4px;
+  background: #1f1f23;
+  border-radius: 999px;
   overflow: hidden;
 `;
 
-const ProgressFillBar = styled.div<{ step: number }>`
+const ProgressFillBar = styled.div<{ $step: number }>`
   height: 100%;
-  background: #ffffff;
-  width: ${({ step }) => ((step + 1) / 2) * 100}%;
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+  border-radius: 999px;
+  width: ${({ $step }) => (($step + 1) / 2) * 100}%;
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 `;
 
 const ProgressTextLabel = styled.p`
-  font-size: 0.76em;
-  color: #52525b;
+  font-size: 0.78em;
+  color: #a1a1aa;
   margin: 0;
   text-align: center;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
 `;
 
 const LoginLink = styled.div`
   text-align: center;
-  margin-top: 0.5em;
-  color: #71717a;
+  margin-top: 0.4em;
+  color: #a1a1aa;
   font-size: 0.9em;
 
   a {
-    color: #ffffff;
+    color: #fbbf24;
     text-decoration: none;
-    font-weight: 500;
-    margin-left: 0.4em;
+    font-weight: 600;
+    margin-left: 0.35em;
     transition: color 0.2s ease;
 
     &:hover {
-      color: #e4e4e7;
+      color: #fde68a;
       text-decoration: underline;
     }
   }
