@@ -4,16 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6cb450b8-cf1a-4c58-807c-4523a42538b8" name="Changes" comment="refactor(sites): redesign connected sites view, fix form validation, and migrate icons to Tabler">
-      <change afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/profile/ProfileFaceBiometrics.tsx" afterDir="false" />
+    <list default="true" id="6cb450b8-cf1a-4c58-807c-4523a42538b8" name="Changes" comment="feat(assistances,profile): redesign attendance marking, biometric registration, and add face tab in profile">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/PublicLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/PublicLayout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/components/ui/AssistanceView.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/components/ui/AssistanceView.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/Assistances.Table.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/Assistances.Table.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/_assistancesId/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/_assistancesId/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/add-facial-biometrics/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/add-facial-biometrics/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/profile/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/profile/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/login/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/login/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/register/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/register/index.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -246,15 +240,7 @@
       <workItem from="1791222729186" duration="24584000" />
       <workItem from="1791572468800" duration="4136000" />
       <workItem from="1791847345811" duration="3128000" />
-      <workItem from="1796587510333" duration="13418000" />
-    </task>
-    <task id="LOCAL-00089" summary="remove old functions">
-      <option name="closed" value="true" />
-      <created>1779406139912</created>
-      <option name="number" value="00089" />
-      <option name="presentableId" value="LOCAL-00089" />
-      <option name="project" value="LOCAL" />
-      <updated>1779406139914</updated>
+      <workItem from="1796587510333" duration="14367000" />
     </task>
     <task id="LOCAL-00090" summary="refactored endpoints and added sendMail">
       <option name="closed" value="true" />
@@ -640,7 +626,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796616319094</updated>
     </task>
-    <option name="localTasksCounter" value="138" />
+    <task id="LOCAL-00138" summary="feat(assistances,profile): redesign attendance marking, biometric registration, and add face tab in profile">
+      <option name="closed" value="true" />
+      <created>1796628388786</created>
+      <option name="number" value="00138" />
+      <option name="presentableId" value="LOCAL-00138" />
+      <option name="project" value="LOCAL" />
+      <updated>1796628388787</updated>
+    </task>
+    <option name="localTasksCounter" value="139" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -658,7 +652,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="feat(sites): add linkedinType selection to social media config" />
     <MESSAGE value="feat(sites): handle dynamic linkedin url based on account type in mailer and ui" />
     <MESSAGE value="feat(mailer): support dynamic custom SMTP transporters with global fallback" />
     <MESSAGE value="refactor(mailer): extract getSiteSmtpDetails utility to avoid code duplication" />
@@ -683,6 +676,7 @@
     <MESSAGE value="feat(entries): redesign entries module with CRM layout, responsive bubbles, and Tabler icons" />
     <MESSAGE value="refactor(contacts): add header with search, unify CRM cards, and migrate icons to Tabler" />
     <MESSAGE value="refactor(sites): redesign connected sites view, fix form validation, and migrate icons to Tabler" />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor(sites): redesign connected sites view, fix form validation, and migrate icons to Tabler" />
+    <MESSAGE value="feat(assistances,profile): redesign attendance marking, biometric registration, and add face tab in profile" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(assistances,profile): redesign attendance marking, biometric registration, and add face tab in profile" />
   </component>
 </project>
