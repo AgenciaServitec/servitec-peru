@@ -4,10 +4,16 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6cb450b8-cf1a-4c58-807c-4523a42538b8" name="Changes" comment="refactor(contacts): add header with search, unify CRM cards, and migrate icons to Tabler">
+    <list default="true" id="6cb450b8-cf1a-4c58-807c-4523a42538b8" name="Changes" comment="refactor(sites): redesign connected sites view, fix form validation, and migrate icons to Tabler">
+      <change afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/profile/ProfileFaceBiometrics.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/web-manager/sites/_siteId/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/web-manager/sites/_siteId/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/web-manager/sites/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/web-manager/sites/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/PublicLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/PublicLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/components/ui/AssistanceView.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/components/ui/AssistanceView.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/Assistances.Table.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/Assistances.Table.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/_assistancesId/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/_assistancesId/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/add-facial-biometrics/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/add-facial-biometrics/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/assistances/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/pages/profile/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/pages/profile/index.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -60,23 +66,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000000002328306" />
-      <entry key="MS500" value="1.0118415476984095" />
-      <entry key="S2" value="1.3440639890808137" />
-      <entry key="S5" value="1.965262648612089" />
-      <entry key="S10" value="2.888414911195333" />
-      <entry key="S30" value="4.8684967519850915" />
-      <entry key="S60" value="6.332647630196124" />
-      <entry key="M2" value="7.88302259304471" />
-      <entry key="M5" value="9.467350793567402" />
-      <entry key="M10" value="10.245946580532491" />
-      <entry key="M15" value="10.73232283415077" />
-      <entry key="M30" value="11.931321562221635" />
-      <entry key="H1" value="13.578179067517711" />
-      <entry key="H2" value="18.701919033989594" />
-      <entry key="H4" value="33.39344036996955" />
-      <entry key="D1" value="78.85582606283721" />
-      <entry key="W1" value="94.11756883017408" />
+      <entry key="MS100" value="2.0958797679541328" />
+      <entry key="MS500" value="3.893047639519753" />
+      <entry key="S2" value="4.676989038109801" />
+      <entry key="S5" value="4.866540849625414" />
+      <entry key="S10" value="4.932538302712711" />
+      <entry key="S30" value="4.977347881512918" />
+      <entry key="S60" value="4.988653191393872" />
+      <entry key="M2" value="4.994321397900711" />
+      <entry key="M5" value="4.9977378062631805" />
+      <entry key="M10" value="5.00965162240269" />
+      <entry key="M15" value="5.110319301815162" />
+      <entry key="M30" value="6.213439890830549" />
+      <entry key="H1" value="9.330670937956972" />
+      <entry key="H2" value="15.562059352284662" />
+      <entry key="H4" value="30.095364505837303" />
+      <entry key="D1" value="80.18928133967668" />
+      <entry key="W1" value="98.47957360674096" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -84,37 +90,37 @@
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
       <entry key="S10" value="0.0" />
-      <entry key="S30" value="1.8616518484333077E-284" />
-      <entry key="S60" value="1.9304203379780116E-142" />
-      <entry key="M2" value="2.035483874607142E-71" />
-      <entry key="M5" value="1.0796483863816309E-28" />
-      <entry key="M10" value="2.3641121936448416E-14" />
-      <entry key="M15" value="1.5288989507609262E-9" />
-      <entry key="M30" value="1.1095988330306507E-4" />
-      <entry key="H1" value="0.03414777223882004" />
-      <entry key="H2" value="0.6437908085120931" />
-      <entry key="H4" value="2.865707980490628" />
-      <entry key="D1" value="10.09005976802698" />
-      <entry key="W1" value="12.537387583872183" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="3.233039648778119E-172" />
+      <entry key="M2" value="2.6341908647069184E-86" />
+      <entry key="M5" value="1.196944929324722E-34" />
+      <entry key="M10" value="2.4892241032874744E-17" />
+      <entry key="M15" value="1.5823749252718756E-11" />
+      <entry key="M30" value="1.1288371567304315E-5" />
+      <entry key="H1" value="0.01089168389534433" />
+      <entry key="H2" value="0.3635893034852483" />
+      <entry key="H4" value="2.1536002662295064" />
+      <entry key="D1" value="9.620905139975214" />
+      <entry key="W1" value="12.452400483659588" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.6597539554364222" />
-      <entry key="MS500" value="0.9288922972393455" />
-      <entry key="S2" value="1.2981552238628395" />
-      <entry key="S5" value="1.9296825929305554" />
-      <entry key="S10" value="2.8559757289045127" />
-      <entry key="S30" value="4.839382706158213" />
-      <entry key="S60" value="6.308823222564138" />
-      <entry key="M2" value="7.86572427564606" />
-      <entry key="M5" value="9.458119475492353" />
-      <entry key="M10" value="10.24080151352528" />
-      <entry key="M15" value="10.728760629568185" />
-      <entry key="M30" value="11.929580251068929" />
-      <entry key="H1" value="13.61136371318817" />
-      <entry key="H2" value="19.34505281890844" />
-      <entry key="H4" value="36.25849655413533" />
-      <entry key="D1" value="88.94559826966471" />
-      <entry key="W1" value="106.65490659226164" />
+      <entry key="MS100" value="1.9665201288583378" />
+      <entry key="MS500" value="3.842388110021304" />
+      <entry key="S2" value="4.6615231884663135" />
+      <entry key="S5" value="4.8600803573058835" />
+      <entry key="S10" value="4.929260192990262" />
+      <entry key="S30" value="4.976244332680423" />
+      <entry key="S60" value="4.988100047993488" />
+      <entry key="M2" value="4.994044482950219" />
+      <entry key="M5" value="4.9976269475397945" />
+      <entry key="M10" value="5.009590767045188" />
+      <entry key="M15" value="5.110245472094303" />
+      <entry key="M30" value="6.213244258219566" />
+      <entry key="H1" value="9.341246183947547" />
+      <entry key="H2" value="15.925272972192095" />
+      <entry key="H4" value="32.24847263194954" />
+      <entry key="D1" value="89.80991190402229" />
+      <entry key="W1" value="110.93192455133087" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -240,15 +246,7 @@
       <workItem from="1791222729186" duration="24584000" />
       <workItem from="1791572468800" duration="4136000" />
       <workItem from="1791847345811" duration="3128000" />
-      <workItem from="1796587510333" duration="9002000" />
-    </task>
-    <task id="LOCAL-00088" summary="updated contact endpoint and updated hostname value">
-      <option name="closed" value="true" />
-      <created>1779386455598</created>
-      <option name="number" value="00088" />
-      <option name="presentableId" value="LOCAL-00088" />
-      <option name="project" value="LOCAL" />
-      <updated>1779386455598</updated>
+      <workItem from="1796587510333" duration="13418000" />
     </task>
     <task id="LOCAL-00089" summary="remove old functions">
       <option name="closed" value="true" />
@@ -634,7 +632,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796615020217</updated>
     </task>
-    <option name="localTasksCounter" value="137" />
+    <task id="LOCAL-00137" summary="refactor(sites): redesign connected sites view, fix form validation, and migrate icons to Tabler">
+      <option name="closed" value="true" />
+      <created>1796616319094</created>
+      <option name="number" value="00137" />
+      <option name="presentableId" value="LOCAL-00137" />
+      <option name="project" value="LOCAL" />
+      <updated>1796616319094</updated>
+    </task>
+    <option name="localTasksCounter" value="138" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -652,7 +658,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="feat(users): add allowedSites restriction to user profile and activity monitor" />
     <MESSAGE value="feat(sites): add linkedinType selection to social media config" />
     <MESSAGE value="feat(sites): handle dynamic linkedin url based on account type in mailer and ui" />
     <MESSAGE value="feat(mailer): support dynamic custom SMTP transporters with global fallback" />
@@ -677,6 +682,7 @@
     <MESSAGE value="refactor(suppliers): optimize suppliers module, migrate icons to tabler, and improve table UI" />
     <MESSAGE value="feat(entries): redesign entries module with CRM layout, responsive bubbles, and Tabler icons" />
     <MESSAGE value="refactor(contacts): add header with search, unify CRM cards, and migrate icons to Tabler" />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor(contacts): add header with search, unify CRM cards, and migrate icons to Tabler" />
+    <MESSAGE value="refactor(sites): redesign connected sites view, fix form validation, and migrate icons to Tabler" />
+    <option name="LAST_COMMIT_MESSAGE" value="refactor(sites): redesign connected sites view, fix form validation, and migrate icons to Tabler" />
   </component>
 </project>

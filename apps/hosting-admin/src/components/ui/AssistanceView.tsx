@@ -1,24 +1,34 @@
-import React, { useEffect, useRef, useState } from "react";
-import styled from "styled-components";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  faMapMarkerAlt,
-  faSignInAlt,
-  faSignOutAlt,
-} from "@fortawesome/free-solid-svg-icons";
+  IconAlertCircle,
+  IconArrowLeft,
+  IconCamera,
+  IconCameraOff,
+  IconCheck,
+  IconFaceId,
+  IconLogin,
+  IconLogout,
+  IconMapPin,
+  IconRefresh,
+  IconSearch,
+  IconUserCheck,
+  IconX,
+} from "@tabler/icons-react";
+import * as faceapi from "face-api.js";
+import styled, { css, keyframes } from "styled-components";
+import { useFaceApiModels, useVideoStream } from "../../hooks";
 import {
+  Alert,
+  Avatar,
   Button,
   Col,
   Form,
   Input,
   Row,
-  Space,
-  Spinner,
+  Spin,
   Title,
   UserLocationMap,
 } from "../ui";
-import { useFaceApiModels, useVideoStream } from "../../hooks";
-import * as faceapi from "face-api.js";
 
 interface AssistanceViewProps {
   dni: string;
@@ -26,6 +36,7 @@ interface AssistanceViewProps {
   user: {
     id: string;
     firstName: string;
+    paternalSurname?: string;
     faceDescriptor: Float32Array;
     workPlace: string;
   } | null;
@@ -40,14 +51,18 @@ interface AssistanceViewProps {
   saveAssistance: (type: "entry" | "outlet") => void;
   goTo: (path: string) => void;
   setIsGeofenceValid: (valid: boolean) => void;
-  isGeofenceValid;
+  isGeofenceValid: boolean;
 }
+
+const WORKPLACE_LABELS: Record<string, string> = {
+  "kiwi-workshop": "Tienda Kiwi",
+  "servitec-study": "Estudio Servitec",
+};
 
 export const AssistanceView: React.FC<AssistanceViewProps> = ({
   dni,
   setDni,
   user,
-  buttons,
   feedback,
   location,
   loadingLocation,
@@ -60,60 +75,87 @@ export const AssistanceView: React.FC<AssistanceViewProps> = ({
   setIsGeofenceValid,
   isGeofenceValid,
 }) => {
-  const exists = !!user;
+  const exists = Boolean(user);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [status, setStatus] = useState({
-    message: "Esperando acción...",
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [status, setStatus] = useState<{
+    message: string;
+    type: "info" | "success" | "error";
+  }>({
+    message: "Esperando verificación facial...",
     type: "info",
   });
   const [videoLoading, setVideoLoading] = useState(false);
-  const [successAnimation, setSuccessAnimation] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
 
   const [toast, setToast] = useState<{
     show: boolean;
     message: string;
-    type: string;
+    type: "info" | "success" | "error";
   }>({
     show: false,
     message: "",
     type: "info",
   });
 
-  const { loading } = useFaceApiModels();
+  const { loading: modelsLoading } = useFaceApiModels();
   const { stream, startVideo, stopVideo } = useVideoStream(
     videoRef,
-    (msg, type) => setStatus({ message: msg, type })
+    (msg, type) =>
+      setStatus({
+        message: msg,
+        type: (type as "info" | "success" | "error") || "info",
+      })
   );
 
-  useEffect(() => {
-    if (exists) startCamera();
-    else stopVideo();
-  }, [exists]);
-
-  const startCamera = async () => {
+  const startCamera = useCallback(async () => {
     setVideoLoading(true);
     await startVideo();
     setVideoLoading(false);
-  };
+  }, [startVideo]);
 
-  const showToast = (
-    message: string,
-    type: string = "info",
-    duration = 1500
-  ) => {
-    setToast({ show: true, message, type });
-    setTimeout(
-      () => setToast({ show: false, message: "", type: "info" }),
-      duration
-    );
-  };
+  useEffect(() => {
+    if (exists) {
+      startCamera();
+    } else {
+      stopVideo();
+    }
+
+    return () => {
+      stopVideo();
+    };
+  }, [exists]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showToast = useCallback(
+    (
+      message: string,
+      type: "info" | "success" | "error" = "info",
+      duration = 2400
+    ) => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      setToast({ show: true, message, type });
+      toastTimerRef.current = setTimeout(() => {
+        setToast((prev) => ({ ...prev, show: false }));
+      }, duration);
+    },
+    []
+  );
 
   const captureFace = async (): Promise<Float32Array | null> => {
-    setStatus({ message: "Capturando rostro...", type: "info" });
+    setStatus({ message: "Analizando rostro...", type: "info" });
     try {
+      if (!videoRef.current) return null;
+
       const detection = await faceapi
         .detectSingleFace(
-          videoRef.current!,
+          videoRef.current,
           new faceapi.TinyFaceDetectorOptions()
         )
         .withFaceLandmarks()
@@ -121,7 +163,7 @@ export const AssistanceView: React.FC<AssistanceViewProps> = ({
 
       if (!detection) {
         setStatus({
-          message: "No se detectó rostro, intenta de nuevo.",
+          message: "No se detectó ningún rostro. Acércate a la cámara.",
           type: "error",
         });
         return null;
@@ -130,7 +172,10 @@ export const AssistanceView: React.FC<AssistanceViewProps> = ({
       return detection.descriptor;
     } catch (err) {
       console.error(err);
-      setStatus({ message: "Error durante la captura facial", type: "error" });
+      setStatus({
+        message: "Error durante la captura facial.",
+        type: "error",
+      });
       return null;
     }
   };
@@ -145,466 +190,895 @@ export const AssistanceView: React.FC<AssistanceViewProps> = ({
   };
 
   const handleSaveAssistance = async (type: "entry" | "outlet") => {
-    if (!isGeofenceValid)
-      return showToast("Estas fuera de tu lugar de trabajo.", "error");
+    if (isVerifying) return;
 
-    showToast("Capturando rostro...");
-    const currentDescriptor = await captureFace();
-    if (!currentDescriptor)
-      return showToast("No se detectó rostro, intenta de nuevo.", "error");
+    if (!isGeofenceValid) {
+      showToast("Estás fuera del rango permitido de tu sede.", "error");
+      return;
+    }
 
-    if (!user) return showToast("No hay usuario cargado.", "error");
+    if (!stream) {
+      showToast("Enciende la cámara antes de marcar.", "error");
+      return;
+    }
 
-    const distance = calculateEuclideanDistance(
-      currentDescriptor,
-      new Float32Array(user.faceDescriptor)
-    );
+    if (!user?.faceDescriptor) {
+      showToast("El usuario no tiene rostro registrado.", "error");
+      return;
+    }
 
-    if (distance < 0.6) {
-      showToast("Rostro verificado correctamente.", "success");
-      saveAssistance(type);
+    try {
+      setIsVerifying(true);
+      showToast("Verificando identidad...", "info", 1500);
 
-      setSuccessAnimation(true);
+      const currentDescriptor = await captureFace();
+      if (!currentDescriptor) {
+        showToast("No se detectó rostro, intenta de nuevo.", "error");
+        return;
+      }
 
-      setTimeout(() => setSuccessAnimation(false), 1500);
-    } else {
-      showToast("Rostro no coincide. Intenta nuevamente.", "error");
+      const distance = calculateEuclideanDistance(
+        currentDescriptor,
+        new Float32Array(user.faceDescriptor)
+      );
+
+      if (distance < 0.6) {
+        setStatus({
+          message: "Identidad verificada correctamente.",
+          type: "success",
+        });
+        showToast("Rostro verificado correctamente.", "success");
+        saveAssistance(type);
+      } else {
+        setStatus({
+          message: "El rostro no coincide con el usuario.",
+          type: "error",
+        });
+        showToast("Rostro no coincide. Intenta nuevamente.", "error");
+      }
+    } finally {
+      setIsVerifying(false);
     }
   };
 
+  const fullName =
+    `${user?.firstName || ""} ${user?.paternalSurname || ""}`.trim() ||
+    "Colaborador";
+
   return (
-    <Container>
-      <Row gutter={[16, 16]}>
-        <Col span={24}>
+    <PageWrapper>
+      <HeaderBar>
+        <TitleGroup>
+          <ResponsivePageTitle level={2}>
+            Registro de asistencia
+          </ResponsivePageTitle>
+          <SubtitleText>
+            Validación biométrica facial y ubicación en tiempo real
+          </SubtitleText>
+        </TitleGroup>
+
+        <HeaderAction>
           <Button
-            type="primary"
             size="large"
+            icon={<IconArrowLeft size={17} stroke={1.85} />}
             onClick={() => goTo("/assistances")}
           >
-            <FontAwesomeIcon icon={faSignInAlt} /> Ver mis Asistencias
+            Ver mis asistencias
           </Button>
-        </Col>
-        <Col span={24}>
-          <Title level={2} align="center">
-            <FontAwesomeIcon icon={faMapMarkerAlt} /> Registro de Asistencia
-          </Title>
+        </HeaderAction>
+      </HeaderBar>
 
-          {!exists ? (
-            <div className="form-wrapper">
-              <Form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  searchUser();
-                }}
-              >
-                <Row gutter={[16, 16]}>
-                  <Col span={24}>
-                    <Input
-                      label="Ingrese DNI"
-                      value={dni}
-                      onChange={(e) => setDni(e.target.value)}
-                      maxLength={8}
-                      size="large"
-                    />
-                  </Col>
-                  <Col span={12}>
-                    <Button
-                      type="primary"
-                      onClick={searchUser}
-                      block
-                      size="large"
-                    >
-                      Buscar
-                    </Button>
-                  </Col>
-                  <Col span={12}>
-                    <Button onClick={resetUser} block size="large">
-                      Limpiar
-                    </Button>
-                  </Col>
-                </Row>
-              </Form>
-            </div>
-          ) : (
-            <Row gutter={[16, 16]}>
-              <Col span={24}>
-                <div className="user-name">
-                  <h2 className="form-text">
-                    👋 Bienvenido/a, <span>{user.firstName}</span>!
-                  </h2>
-                  <p>¡Esperamos que tengas un buen día! 😊</p>
-                </div>
-                <Button onClick={resetUser} size="large" block>
-                  Cancelar
-                </Button>
-              </Col>
-              <Col span={24}>
-                <div className="video-controls">
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    muted
-                    width="480"
-                    height="360"
-                    className="video"
+      {!exists ? (
+        <LookupSection>
+          <LookupCard>
+            <LookupHeader>
+              <h3>Identificación del personal</h3>
+              <p>Ingresa tu número de DNI para iniciar el marcaje</p>
+            </LookupHeader>
+
+            <Form
+              onSubmit={(e: React.FormEvent) => {
+                e.preventDefault();
+                searchUser();
+              }}
+            >
+              <Row gutter={[12, 14]}>
+                <Col span={24}>
+                  <Input
+                    label="Número de DNI"
+                    value={dni}
+                    onChange={(e: any) =>
+                      setDni(e.target.value.replace(/\D/g, ""))
+                    }
+                    maxLength={8}
+                    inputMode="numeric"
+                    size="large"
                   />
-                  {feedback.show && (
-                    <FeedbackOverlay type={feedback.type}>
-                      <div className="feedback-content">
-                        <FontAwesomeIcon
-                          icon={
-                            feedback.type === "entry"
-                              ? faSignInAlt
-                              : faSignOutAlt
-                          }
-                        />
-                        <p>
-                          {feedback.type === "entry"
-                            ? "Entrada registrada correctamente"
-                            : "Salida registrada correctamente"}
-                        </p>
-                      </div>
-                    </FeedbackOverlay>
-                  )}
-                  <Space>
-                    <Button
-                      size="large"
-                      onClick={startVideo}
-                      disabled={!!stream}
-                    >
-                      Encender cámara
-                    </Button>
-                    <Button
-                      type="primary"
-                      size="large"
-                      onClick={stopVideo}
-                      disabled={!stream}
-                    >
-                      Apagar cámara
-                    </Button>
-                  </Space>
-                </div>
-              </Col>
-              <Col span={24}>
-                <div className="content">
-                  <div className="left-panel">
-                    <div className="btn-group">
-                      <button
-                        className="entry-btn"
-                        onClick={() => handleSaveAssistance("entry")}
-                        // disabled={!buttons.entry}
-                      >
-                        <FontAwesomeIcon icon={faSignInAlt} /> Marcar Entrada
-                      </button>
-                      <button
-                        className="outlet-btn"
-                        onClick={() => handleSaveAssistance("outlet")}
-                        // disabled={!buttons.outlet}
-                      >
-                        <FontAwesomeIcon icon={faSignOutAlt} /> Marcar Salida
-                      </button>
-                    </div>
-                  </div>
+                </Col>
 
-                  <div className="right-panel">
-                    <UserLocationMap
-                      location={location}
-                      user={user}
-                      onValidateGeofence={setIsGeofenceValid}
-                    />
-                  </div>
-                </div>
-              </Col>
-            </Row>
-          )}
+                <Col xs={24} sm={12}>
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    onClick={searchUser}
+                    disabled={dni.length < 8}
+                    icon={<IconSearch size={17} stroke={2} />}
+                    block
+                    size="large"
+                  >
+                    Buscar colaborador
+                  </Button>
+                </Col>
 
-          {loadingLocation && <Spinner height="40svh" size="4x" />}
-          {locationError && (
-            <div style={{ textAlign: "center", padding: 20, color: "red" }}>
-              <p>{locationError}</p>
-              <button onClick={refreshLocation}>🔄 Reintentar ubicación</button>
+                <Col xs={24} sm={12}>
+                  <Button
+                    onClick={resetUser}
+                    icon={<IconX size={16} stroke={1.85} />}
+                    block
+                    size="large"
+                  >
+                    Limpiar
+                  </Button>
+                </Col>
+              </Row>
+            </Form>
+          </LookupCard>
+        </LookupSection>
+      ) : (
+        <WorkspaceStack>
+          <UserBannerCard>
+            <UserProfileGroup>
+              <Avatar
+                size={52}
+                src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+                  fullName
+                )}&background=2563EB&color=fff`}
+              />
+              <UserDetails>
+                <UserTitleRow>
+                  <strong>{fullName}</strong>
+                  <WorkPlacePill>
+                    {WORKPLACE_LABELS[user?.workPlace || ""] ||
+                      user?.workPlace ||
+                      "Estudio Servitec"}
+                  </WorkPlacePill>
+                </UserTitleRow>
+
+                <StatusIndicatorsRow>
+                  <GeofencePill $valid={isGeofenceValid}>
+                    <IconMapPin size={14} stroke={2} />
+                    <span>
+                      {isGeofenceValid
+                        ? "Dentro de zona permitida"
+                        : "Fuera de zona permitida"}
+                    </span>
+                  </GeofencePill>
+
+                  <FaceStatusPill $type={status.type}>
+                    <IconFaceId size={14} stroke={2} />
+                    <span>
+                      {modelsLoading ? "Cargando modelos..." : status.message}
+                    </span>
+                  </FaceStatusPill>
+                </StatusIndicatorsRow>
+              </UserDetails>
+            </UserProfileGroup>
+
+            <ChangeUserAction>
+              <Button
+                icon={<IconX size={16} stroke={1.85} />}
+                onClick={resetUser}
+                size="large"
+              >
+                Cambiar usuario
+              </Button>
+            </ChangeUserAction>
+          </UserBannerCard>
+
+          <MainGrid>
+            <CameraPanel>
+              <SectionCardHeader>
+                <IconFaceId size={18} stroke={2} />
+                <span>Verificación facial</span>
+              </SectionCardHeader>
+
+              <VideoStage>
+                <video ref={videoRef} autoPlay muted playsInline />
+
+                <FaceGuideOverlay>
+                  <div className="oval-frame" />
+                </FaceGuideOverlay>
+
+                {!stream && !videoLoading && (
+                  <CameraOffPlaceholder>
+                    <IconCameraOff size={36} stroke={1.5} />
+                    <span>Cámara apagada</span>
+                  </CameraOffPlaceholder>
+                )}
+
+                {videoLoading && (
+                  <LoadingOverlay>
+                    <Spin size="large" />
+                    <span>Encendiendo cámara...</span>
+                  </LoadingOverlay>
+                )}
+              </VideoStage>
+
+              <CameraControlsRow>
+                <Button
+                  size="large"
+                  block
+                  icon={<IconCamera size={17} stroke={1.85} />}
+                  onClick={startCamera}
+                  disabled={Boolean(stream) || videoLoading}
+                >
+                  Encender cámara
+                </Button>
+                <Button
+                  size="large"
+                  block
+                  icon={<IconCameraOff size={17} stroke={1.85} />}
+                  onClick={stopVideo}
+                  disabled={!stream}
+                >
+                  Apagar cámara
+                </Button>
+              </CameraControlsRow>
+
+              <MarkActionsGrid>
+                <MarkButton
+                  type="button"
+                  $variant="entry"
+                  disabled={isVerifying || modelsLoading}
+                  onClick={() => handleSaveAssistance("entry")}
+                >
+                  <IconLogin size={22} stroke={2.1} />
+                  <span>Marcar Entrada</span>
+                </MarkButton>
+
+                <MarkButton
+                  type="button"
+                  $variant="outlet"
+                  disabled={isVerifying || modelsLoading}
+                  onClick={() => handleSaveAssistance("outlet")}
+                >
+                  <IconLogout size={22} stroke={2.1} />
+                  <span>Marcar Salida</span>
+                </MarkButton>
+              </MarkActionsGrid>
+            </CameraPanel>
+
+            <MapPanel>
+              <SectionCardHeader>
+                <IconMapPin size={18} stroke={2} />
+                <span>Ubicación actual y geocerca</span>
+              </SectionCardHeader>
+              <MapBody>
+                <UserLocationMap
+                  location={location}
+                  user={user}
+                  onValidateGeofence={setIsGeofenceValid}
+                />
+              </MapBody>
+            </MapPanel>
+          </MainGrid>
+        </WorkspaceStack>
+      )}
+
+      {loadingLocation && (
+        <InlineStatusBox>
+          <Spin />
+          <span>Actualizando coordenadas...</span>
+        </InlineStatusBox>
+      )}
+
+      {locationError && (
+        <Alert
+          message="Error de ubicación"
+          description={locationError}
+          type="error"
+          showIcon
+          action={
+            <Button
+              size="small"
+              icon={<IconRefresh size={14} stroke={1.85} />}
+              onClick={refreshLocation}
+            >
+              Reintentar
+            </Button>
+          }
+        />
+      )}
+
+      {feedback.show && feedback.type && (
+        <FeedbackOverlay $type={feedback.type}>
+          <FeedbackModalCard $type={feedback.type}>
+            <div className="icon-circle">
+              <IconUserCheck size={34} stroke={2.2} />
             </div>
-          )}
+            <h3>
+              {feedback.type === "entry"
+                ? "¡Entrada registrada!"
+                : "¡Salida registrada!"}
+            </h3>
+            <p>Tu asistencia se guardó correctamente en el sistema.</p>
+          </FeedbackModalCard>
+        </FeedbackOverlay>
+      )}
 
-          {toast.show && <Toast type={toast.type}>{toast.message}</Toast>}
-          {videoLoading && (
-            <LoadingOverlay>
-              <Spinner size="3x" />
-              <p>Encendiendo cámara...</p>
-            </LoadingOverlay>
+      {toast.show && (
+        <ToastBanner $type={toast.type}>
+          {toast.type === "success" ? (
+            <IconCheck size={18} stroke={2.2} />
+          ) : (
+            <IconAlertCircle size={18} stroke={2} />
           )}
-        </Col>
-      </Row>
-    </Container>
+          <span>{toast.message}</span>
+        </ToastBanner>
+      )}
+    </PageWrapper>
   );
 };
 
-const Container = styled.div`
-  --color-primary: #facc15;
-  --color-primary-dark: #ca8a04;
-  --color-muted: #9ca3af;
-  --color-bg-dark: #0f172a;
+const popIn = keyframes`
+  0% {
+    transform: scale(0.88);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+`;
 
+const PageWrapper = styled.div`
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  padding: 32px 24px;
-  min-height: 100vh;
-  color: #f9fafb;
-  font-family: "Segoe UI", Roboto, sans-serif;
+  gap: 20px;
+  width: 100%;
+  max-width: 100%;
+  flex: 1 1 auto;
+  align-self: stretch;
+  justify-self: stretch;
+  letter-spacing: normal;
+`;
 
-  .form-wrapper {
-    max-width: 30em;
-    margin: 2em auto auto auto;
-    background: rgba(255, 255, 255, 0.05);
-    padding: 2rem 1rem;
-    border-radius: 12px;
-  }
+const HeaderBar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  width: 100%;
+`;
 
-  .form-text {
-    color: var(--color-primary);
-  }
+const TitleGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+`;
 
-  .content {
-    display: flex;
-    gap: 32px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .video-controls {
-    position: relative;
-    .video {
-      border-radius: 0.75rem;
-      border: 2px solid var(--color-primary);
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.15);
-      max-width: 100%;
-      margin: auto;
-      transform: scaleX(-1);
-    }
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2rem;
-    flex-wrap: wrap;
-  }
-
-  .user-name {
-    text-align: center;
-    h2 {
-      font-size: 1.5rem;
-      margin: 0;
-      span {
-        color: var(--color-primary);
-      }
-    }
-    p {
-      font-size: 1rem;
-      margin: 0.25rem 0 0.75rem;
-      color: var(--color-muted);
-    }
-  }
-
-  .left-panel {
-    flex: 1;
-    min-width: 280px;
-    max-width: 400px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(250, 204, 21, 0.3);
-    border-radius: 16px;
-    padding: 24px;
-    backdrop-filter: blur(10px);
-    transition: all 0.3s ease;
-
-    &:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 0 20px rgba(250, 204, 21, 0.15);
-    }
-  }
-
-  .btn-group {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+const HeaderAction = styled.div`
+  @media (max-width: 576px) {
     width: 100%;
-    height: 100%;
-  }
 
-  .btn-group button {
-    padding: 18px 20px;
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    color: #111827;
-    background: linear-gradient(135deg, #fde047, #facc15);
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 10px rgba(250, 204, 21, 0.15);
-
-    &:hover {
-      transform: scale(1.03);
-      filter: brightness(1.05);
-    }
-    &:first-child {
-      flex: 1;
-    }
-    &:last-child {
-      flex: 1;
-    }
-  }
-
-  .entry-btn {
-    background: linear-gradient(135deg, #facc15, #eab308);
-  }
-
-  .outlet-btn {
-    background: linear-gradient(135deg, #fde047, #facc15);
-  }
-
-  .right-panel {
-    flex: 2;
-    min-width: 400px;
-    border-radius: 20px;
-    overflow: hidden;
-    background: rgba(17, 24, 39, 0.6);
-    border: 1px solid rgba(250, 204, 21, 0.25);
-  }
-
-  @media (max-width: 768px) {
-    .content {
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .right-panel {
+    button {
       width: 100%;
-      min-width: 0;
-    }
-
-    .left-panel {
-      max-width: 100%;
     }
   }
 `;
 
-const Toast = styled.div`
+const ResponsivePageTitle = styled(Title)`
+  ${({ theme }) => css`
+    margin: 0 !important;
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem) !important;
+    font-weight: ${theme.font_weight.semibold} !important;
+    line-height: 1.25 !important;
+    letter-spacing: normal !important;
+    color: ${theme.colors.fontPrimary} !important;
+  `}
+`;
+
+const SubtitleText = styled.span`
+  ${({ theme }) => css`
+    font-size: 13px;
+    color: ${theme.colors.fontSecondary};
+  `}
+`;
+
+const LookupSection = styled.div`
+  display: flex;
+  justify-content: center;
+  padding: 28px 0;
+  width: 100%;
+`;
+
+const LookupCard = styled.div`
+  ${({ theme }) => css`
+    width: 100%;
+    max-width: 480px;
+    background: ${theme.colors.bgSecondary};
+    border: 1px solid ${theme.colors.border};
+    border-radius: ${theme.border_radius.lg};
+    padding: 28px;
+    box-shadow: ${theme.shadows.md};
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    @media (max-width: 480px) {
+      padding: 20px;
+    }
+  `}
+`;
+
+const LookupHeader = styled.div`
+  ${({ theme }) => css`
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: ${theme.font_weight.semibold};
+      color: ${theme.colors.fontPrimary};
+    }
+
+    p {
+      margin: 0;
+      font-size: 13px;
+      color: ${theme.colors.fontSecondary};
+    }
+  `}
+`;
+
+const WorkspaceStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+`;
+
+const UserBannerCard = styled.div`
+  ${({ theme }) => css`
+    width: 100%;
+    background: ${theme.colors.bgSecondary};
+    border: 1px solid ${theme.colors.border};
+    border-radius: ${theme.border_radius.lg};
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+  `}
+`;
+
+const UserProfileGroup = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+
+  .ant-avatar {
+    flex-shrink: 0;
+  }
+`;
+
+const UserDetails = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+`;
+
+const UserTitleRow = styled.div`
+  ${({ theme }) => css`
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+
+    strong {
+      font-size: 17px;
+      font-weight: ${theme.font_weight.semibold};
+      color: ${theme.colors.fontPrimary};
+      line-height: 1.25;
+      text-transform: capitalize;
+    }
+  `}
+`;
+
+const ChangeUserAction = styled.div`
+  flex-shrink: 0;
+
+  @media (max-width: 640px) {
+    width: 100%;
+
+    button {
+      width: 100%;
+    }
+  }
+`;
+
+const WorkPlacePill = styled.span`
+  ${({ theme }) => css`
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 11px;
+    border-radius: ${theme.border_radius.full};
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  `}
+`;
+
+const StatusIndicatorsRow = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+`;
+
+const GeofencePill = styled.span<{ $valid: boolean }>`
+  ${({ theme, $valid }) => css`
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 11px;
+    border-radius: ${theme.border_radius.full};
+    background: ${$valid
+      ? "rgba(16, 185, 129, 0.15)"
+      : "rgba(244, 63, 94, 0.15)"};
+    border: 1px solid
+      ${$valid ? "rgba(16, 185, 129, 0.35)" : "rgba(244, 63, 94, 0.35)"};
+    color: ${$valid ? theme.colors.success : theme.colors.error};
+    font-size: 12.5px;
+    font-weight: ${theme.font_weight.medium};
+    white-space: nowrap;
+
+    svg {
+      flex-shrink: 0;
+    }
+  `}
+`;
+
+const FaceStatusPill = styled.span<{ $type: "info" | "success" | "error" }>`
+  ${({ theme, $type }) => {
+    const color =
+      $type === "success"
+        ? theme.colors.success
+        : $type === "error"
+          ? theme.colors.error
+          : theme.colors.fontSecondary;
+
+    return css`
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 11px;
+      border-radius: ${theme.border_radius.full};
+      background: ${theme.colors.bgTertiary};
+      border: 1px solid ${theme.colors.border};
+      color: ${color};
+      font-size: 12.5px;
+      font-weight: ${theme.font_weight.medium};
+
+      svg {
+        flex-shrink: 0;
+      }
+    `;
+  }}
+`;
+
+const MainGrid = styled.div`
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+  align-items: stretch;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const SectionCardHeader = styled.div`
+  ${({ theme }) => css`
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: ${theme.font_weight.semibold};
+    color: ${theme.colors.fontPrimary};
+
+    svg {
+      color: ${theme.colors.primary};
+      flex-shrink: 0;
+    }
+  `}
+`;
+
+const CameraPanel = styled.div`
+  ${({ theme }) => css`
+    width: 100%;
+    min-width: 0;
+    background: ${theme.colors.bgSecondary};
+    border: 1px solid ${theme.colors.border};
+    border-radius: ${theme.border_radius.lg};
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    @media (max-width: 480px) {
+      padding: 14px;
+    }
+  `}
+`;
+
+const VideoStage = styled.div`
+  ${({ theme }) => css`
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    max-height: 400px;
+    border-radius: ${theme.border_radius.md};
+    overflow: hidden;
+    background: ${theme.colors.bgTertiary};
+    border: 2px solid ${theme.colors.primary};
+
+    @media (max-width: 1024px) {
+      aspect-ratio: 4 / 3;
+      max-height: 440px;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+  `}
+`;
+
+const FaceGuideOverlay = styled.div`
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: ${({ type }) =>
-    type === "success" ? "#16a34a" : type === "error" ? "#dc2626" : "#334155"};
-  color: white;
-  padding: 14px 28px;
-  border-radius: 12px;
-  font-size: 17px;
-  font-weight: bold;
-  text-align: center;
-  z-index: 1200;
-  opacity: 0.95;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-  animation:
-    fadeIn 0.3s ease-in-out,
-    fadeOut 0.3s ease-in-out 2.7s;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translate(-50%, -60%);
-    }
-    to {
-      opacity: 0.95;
-      transform: translate(-50%, -50%);
-    }
+  .oval-frame {
+    width: 40%;
+    height: 72%;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.5);
   }
+`;
 
-  @keyframes fadeOut {
-    from {
-      opacity: 0.95;
-      transform: translate(-50%, -50%);
-    }
-    to {
-      opacity: 0;
-      transform: translate(-50%, -40%);
-    }
-  }
+const CameraOffPlaceholder = styled.div`
+  ${({ theme }) => css`
+    position: absolute;
+    inset: 0;
+    background: ${theme.colors.bgTertiary};
+    color: ${theme.colors.fontTertiary};
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+  `}
 `;
 
 const LoadingOverlay = styled.div`
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.4);
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  color: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
-  color: #ffffff;
-  z-index: 999;
+  gap: 10px;
+  font-size: 13px;
+  z-index: 5;
 `;
 
-const FeedbackOverlay = styled.div<{ type: "entry" | "outlet" }>`
+const CameraControlsRow = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const MarkActionsGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: auto;
+
+  @media (max-width: 576px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const MarkButton = styled.button<{ $variant: "entry" | "outlet" }>`
+  ${({ theme, $variant }) => {
+    const bg = $variant === "entry" ? "#10B981" : "#F43F5E";
+    return css`
+      width: 100%;
+      height: 58px;
+      padding: 0 24px;
+      border: none;
+      border-radius: ${theme.border_radius.md};
+      background: ${bg};
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: normal;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: ${theme.shadows.md};
+      transition:
+        transform ${theme.transitions.fast},
+        opacity ${theme.transitions.fast};
+
+      svg {
+        flex-shrink: 0;
+      }
+
+      &:hover:not(:disabled) {
+        transform: translateY(-1px);
+        opacity: 0.94;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    `;
+  }}
+`;
+
+const MapPanel = styled.div`
+  ${({ theme }) => css`
+    width: 100%;
+    min-width: 0;
+    background: ${theme.colors.bgSecondary};
+    border: 1px solid ${theme.colors.border};
+    border-radius: ${theme.border_radius.lg};
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 480px;
+
+    @media (max-width: 1024px) {
+      min-height: 380px;
+    }
+
+    @media (max-width: 480px) {
+      padding: 14px;
+    }
+  `}
+`;
+
+const MapBody = styled.div`
+  ${({ theme }) => css`
+    flex: 1;
+    width: 100%;
+    min-height: 340px;
+    border-radius: ${theme.border_radius.md};
+    overflow: hidden;
+    border: 1px solid ${theme.colors.border};
+  `}
+`;
+
+const InlineStatusBox = styled.div`
+  ${({ theme }) => css`
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    font-size: 13px;
+    color: ${theme.colors.fontSecondary};
+  `}
+`;
+
+const ToastBanner = styled.div<{ $type: "info" | "success" | "error" }>`
+  ${({ theme, $type }) => {
+    const bg =
+      $type === "success"
+        ? "#10B981"
+        : $type === "error"
+          ? "#F43F5E"
+          : "#2563EB";
+    return css`
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1200;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: ${theme.border_radius.md};
+      background: ${bg};
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: ${theme.shadows.lg};
+      animation: ${popIn} 0.2s ease-out;
+    `;
+  }}
+`;
+
+const FeedbackOverlay = styled.div<{ $type: "entry" | "outlet" }>`
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: fadeIn 0.3s ease-in-out;
-  z-index: 1200;
+  padding: 20px;
+  z-index: 1300;
+`;
 
-  .feedback-content {
-    background: ${({ type }) =>
-      type === "entry"
-        ? "linear-gradient(135deg, #22c55e, #15803d)"
-        : "linear-gradient(135deg, #3b82f6, #1d4ed8)"};
-    color: white;
-    padding: 40px 60px;
-    border-radius: 20px;
-    text-align: center;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-    animation: popIn 0.4s ease-out;
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
+const FeedbackModalCard = styled.div<{ $type: "entry" | "outlet" }>`
+  ${({ theme, $type }) => {
+    const accent = $type === "entry" ? "#10B981" : "#3B82F6";
+    return css`
+      background: ${theme.colors.bgSecondary};
+      border: 2px solid ${accent};
+      border-radius: ${theme.border_radius.xl};
+      padding: 32px 40px;
+      text-align: center;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: ${theme.shadows.lg};
+      animation: ${popIn} 0.25s ease-out;
 
-  @keyframes popIn {
-    0% {
-      transform: scale(0.8);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
+      .icon-circle {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        background: ${accent};
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
+      h3 {
+        margin: 0 0 6px;
+        font-size: 20px;
+        font-weight: 700;
+        color: ${theme.colors.fontPrimary};
+      }
 
-  @keyframes pulse {
-    0% {
-      transform: scale(1);
-      opacity: 0.8;
-    }
-    50% {
-      transform: scale(1.1);
-      opacity: 1;
-    }
-    100% {
-      transform: scale(1);
-      opacity: 0.8;
-    }
-  }
+      p {
+        margin: 0;
+        font-size: 13.5px;
+        color: ${theme.colors.fontSecondary};
+      }
+    `;
+  }}
 `;
