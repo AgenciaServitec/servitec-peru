@@ -4,22 +4,17 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6cb450b8-cf1a-4c58-807c-4523a42538b8" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/apps/hosting/app/(ofertas)/ofertas/[slug]/PackEpson980wLanding.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/hosting/app/(ofertas)/ofertas/[slug]/page.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/hosting/public/epson-980w-projector-banner.jpg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/hosting/public/epson-980w-projector-connectivity.jpg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/hosting/public/epson-980w-projector-front-view.jpg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/apps/hosting/public/epson-980w-projector-package.jpg" afterDir="false" />
+    <list default="true" id="6cb450b8-cf1a-4c58-807c-4523a42538b8" name="Changes" comment="style(auth): enhance login and register views with ambient background, step transitions, and vibrant accents">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting/components/FooterLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting/components/FooterLayout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting/components/HeaderLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting/components/HeaderLayout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hosting/components/WhatsAppButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting/components/WhatsAppButton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/SidebarLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/hosting-admin/src/components/layout/SidebarLayout.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="780" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -52,73 +47,73 @@
       </list>
     </option>
   </component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/AgenciaServitec/servitec-peru.git&quot;,
-    &quot;accountId&quot;: &quot;eed1d776-978f-4f57-88e8-2aa6e801d3a7&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/AgenciaServitec/servitec-peru.git",
+    "accountId": "5cde02e1-ce8a-4c67-b366-5fdc82ca8c42"
   }
-}</component>
+}]]></component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000002742509588" />
-      <entry key="S2" value="1.0228842687081243" />
-      <entry key="S5" value="1.220706343347906" />
-      <entry key="S10" value="1.4697939371127577" />
-      <entry key="S30" value="1.7773843923600916" />
-      <entry key="S60" value="1.8823742317098011" />
-      <entry key="M2" value="2.0504203057582275" />
-      <entry key="M5" value="4.54513297869055" />
-      <entry key="M10" value="10.010740132653368" />
-      <entry key="M15" value="14.655428156480351" />
-      <entry key="M30" value="30.802235420797206" />
-      <entry key="H1" value="66.37778086356244" />
-      <entry key="H2" value="110.75773953869644" />
-      <entry key="H4" value="146.98992469626313" />
-      <entry key="D1" value="188.23400874549952" />
-      <entry key="W1" value="196.5702130298468" />
+      <entry key="MS100" value="2.124488228245047" />
+      <entry key="MS500" value="3.861703626816534" />
+      <entry key="S2" value="4.661935361842165" />
+      <entry key="S5" value="4.859749829369252" />
+      <entry key="S10" value="4.929005961489867" />
+      <entry key="S30" value="4.976139195590381" />
+      <entry key="S60" value="4.9880448906094275" />
+      <entry key="M2" value="4.994016254043217" />
+      <entry key="M5" value="4.997605131068871" />
+      <entry key="M10" value="4.999569449033322" />
+      <entry key="M15" value="5.013829229745173" />
+      <entry key="M30" value="5.332028454160364" />
+      <entry key="H1" value="7.15801909643207" />
+      <entry key="H2" value="12.484323805572034" />
+      <entry key="H4" value="25.871046045224805" />
+      <entry key="D1" value="80.44385666581745" />
+      <entry key="W1" value="102.62510787977156" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="1.3763560636996473E-187" />
-      <entry key="S30" value="5.163096792624938E-63" />
-      <entry key="S60" value="7.185469221021641E-32" />
-      <entry key="M2" value="2.6805725547020026E-16" />
-      <entry key="M5" value="5.905967145499917E-7" />
-      <entry key="M10" value="7.685029047114865E-4" />
-      <entry key="M15" value="0.008390033126455823" />
-      <entry key="M30" value="0.09159712400755729" />
-      <entry key="H1" value="0.30265016769788394" />
-      <entry key="H2" value="0.5501364991507868" />
-      <entry key="H4" value="0.7417118707090958" />
-      <entry key="D1" value="0.9514205733384059" />
-      <entry key="W1" value="0.9929110926923514" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="2.2938570265187964E-210" />
+      <entry key="M2" value="2.218834431821805E-105" />
+      <entry key="M5" value="2.8071474947666812E-42" />
+      <entry key="M10" value="3.812058257542748E-21" />
+      <entry key="M15" value="4.529390310320214E-14" />
+      <entry key="M30" value="6.03943725079106E-7" />
+      <entry key="H1" value="0.0025192868344188326" />
+      <entry key="H2" value="0.1748647987587839" />
+      <entry key="H4" value="1.4935189706518288" />
+      <entry key="D1" value="9.051562207433594" />
+      <entry key="W1" value="12.344356406673345" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.01089643489336254" />
-      <entry key="MS500" value="0.4050018831735216" />
-      <entry key="S2" value="0.8173045594755015" />
-      <entry key="S5" value="1.120850527844466" />
-      <entry key="S10" value="1.4110846029670923" />
-      <entry key="S30" value="1.7543388154583968" />
-      <entry key="S60" value="1.870268147890102" />
-      <entry key="M2" value="2.0441984475215245" />
-      <entry key="M5" value="4.542423388415247" />
-      <entry key="M10" value="10.00972507712018" />
-      <entry key="M15" value="14.66220974087126" />
-      <entry key="M30" value="30.89207083579556" />
-      <entry key="H1" value="66.67860387028279" />
-      <entry key="H2" value="111.3064401322324" />
-      <entry key="H4" value="147.73071978992064" />
-      <entry key="D1" value="189.18524046785038" />
-      <entry key="W1" value="197.56309612683444" />
+      <entry key="MS100" value="2.0004800480921467" />
+      <entry key="MS500" value="3.818485144758701" />
+      <entry key="S2" value="4.649211510342119" />
+      <entry key="S5" value="4.854474358597392" />
+      <entry key="S10" value="4.926335825815863" />
+      <entry key="S30" value="4.9752418140366625" />
+      <entry key="S60" value="4.987595274134302" />
+      <entry key="M2" value="4.993791213726456" />
+      <entry key="M5" value="4.997515059156541" />
+      <entry key="M10" value="4.999524394454739" />
+      <entry key="M15" value="5.0137989861741525" />
+      <entry key="M30" value="5.332002970386459" />
+      <entry key="H1" value="7.160457681170969" />
+      <entry key="H2" value="12.65900416842389" />
+      <entry key="H4" value="27.3642218400909" />
+      <entry key="D1" value="89.49516023349419" />
+      <entry key="W1" value="114.96941513250728" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -133,53 +128,53 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "DefaultHtmlFileTemplate": "HTML File",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "main",
-    "javascript.preferred.runtime.type.id": "node",
-    "junie.onboarding.icon.badge.shown": "true",
-    "last_opened_file_path": "C:/Users/Angel/WebstormProjects/servitec-peru/apps/hosting/public",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "pnpm",
-    "prettierjs.PrettierConfiguration.Package": "C:\\Users\\Angel\\WebstormProjects\\servitec-peru\\node_modules\\prettier",
-    "settings.editor.selected.configurable": "preferences.lookFeel",
-    "to.speed.mode.migration.done": "true",
-    "ts.external.directory.path": "C:\\Users\\Angel\\WebstormProjects\\servitec-peru\\node_modules\\typescript\\lib",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;refactor__components&quot;,
+    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/Angel/WebstormProjects/servitec-peru/apps/functions/src/mailer/servitec-peru&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;pnpm&quot;,
+    &quot;prettierjs.PrettierConfiguration.Package&quot;: &quot;C:\\Users\\Angel\\WebstormProjects\\servitec-peru\\node_modules\\prettier&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\Angel\\WebstormProjects\\servitec-peru\\node_modules\\typescript\\lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
-      <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\hosting\public" />
-      <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\hosting\app\(ofertas)\ofertas\[slug]" />
       <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\functions\src\mailer\servitec-peru" />
       <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\functions\src\mailer\servitec-peru\images" />
       <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\functions\src\api\entries\controllers" />
+      <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\hosting-admin\public" />
+      <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\hosting-admin\src\data-list" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\hosting\app\(ofertas)" />
       <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\hosting-admin\src\pages\web-manager\contacts" />
       <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\functions\src\api\entries" />
       <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\functions\src\api\leads\routes" />
       <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\hosting\public\assets\images\services" />
+      <recent name="C:\Users\Angel\WebstormProjects\servitec-peru\apps\hosting\public\assets\images\hero" />
     </key>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-WS-262.9437.145" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-WS-262.10968.77" />
       </set>
     </attachedChunks>
   </component>
@@ -238,104 +233,13 @@
       <workItem from="1780000595082" duration="8728000" />
       <workItem from="1780079442824" duration="16378000" />
       <workItem from="1780335432287" duration="15392000" />
-      <workItem from="1780499802246" duration="9876000" />
-      <workItem from="1780592964795" duration="8116000" />
-      <workItem from="1780681019833" duration="8112000" />
-      <workItem from="1780955524218" duration="8879000" />
-      <workItem from="1781030548136" duration="8266000" />
-      <workItem from="1781194213899" duration="1134000" />
-      <workItem from="1781209276479" duration="693000" />
-      <workItem from="1781217621767" duration="2035000" />
-      <workItem from="1781283851984" duration="350000" />
-      <workItem from="1781290206533" duration="5044000" />
-      <workItem from="1781558240813" duration="2615000" />
-      <workItem from="1781737857620" duration="695000" />
-      <workItem from="1781803006181" duration="650000" />
-      <workItem from="1781817208576" duration="3092000" />
-      <workItem from="1781903404757" duration="4185000" />
-      <workItem from="1782157252224" duration="607000" />
-      <workItem from="1782172780269" duration="694000" />
-      <workItem from="1782246340010" duration="2941000" />
-      <workItem from="1782328434944" duration="1529000" />
-      <workItem from="1783018334675" duration="1981000" />
-      <workItem from="1783099738649" duration="1944000" />
-      <workItem from="1783453824172" duration="10119000" />
-      <workItem from="1783527898442" duration="19125000" />
-      <workItem from="1783614260387" duration="4529000" />
-      <workItem from="1794338239474" duration="3291000" />
-      <workItem from="1795464072738" duration="5948000" />
-    </task>
-    <task id="LOCAL-00082" summary="refactored design lead module">
-      <option name="closed" value="true" />
-      <created>1778281671879</created>
-      <option name="number" value="00082" />
-      <option name="presentableId" value="LOCAL-00082" />
-      <option name="project" value="LOCAL" />
-      <updated>1778281671879</updated>
-    </task>
-    <task id="LOCAL-00083" summary="added businessnfo fields">
-      <option name="closed" value="true" />
-      <created>1778540754260</created>
-      <option name="number" value="00083" />
-      <option name="presentableId" value="LOCAL-00083" />
-      <option name="project" value="LOCAL" />
-      <updated>1778540754261</updated>
-    </task>
-    <task id="LOCAL-00084" summary="refactored endpoint entries">
-      <option name="closed" value="true" />
-      <created>1778887223948</created>
-      <option name="number" value="00084" />
-      <option name="presentableId" value="LOCAL-00084" />
-      <option name="project" value="LOCAL" />
-      <updated>1778887223948</updated>
-    </task>
-    <task id="LOCAL-00085" summary="refactored entries module">
-      <option name="closed" value="true" />
-      <created>1779145974708</created>
-      <option name="number" value="00085" />
-      <option name="presentableId" value="LOCAL-00085" />
-      <option name="project" value="LOCAL" />
-      <updated>1779145974709</updated>
-    </task>
-    <task id="LOCAL-00086" summary="added counters shortcuts">
-      <option name="closed" value="true" />
-      <created>1779305133417</created>
-      <option name="number" value="00086" />
-      <option name="presentableId" value="LOCAL-00086" />
-      <option name="project" value="LOCAL" />
-      <updated>1779305133417</updated>
-    </task>
-    <task id="LOCAL-00087" summary="added counters and refactored shortcuts list">
-      <option name="closed" value="true" />
-      <created>1779305159226</created>
-      <option name="number" value="00087" />
-      <option name="presentableId" value="LOCAL-00087" />
-      <option name="project" value="LOCAL" />
-      <updated>1779305159227</updated>
-    </task>
-    <task id="LOCAL-00088" summary="updated contact endpoint and updated hostname value">
-      <option name="closed" value="true" />
-      <created>1779386455598</created>
-      <option name="number" value="00088" />
-      <option name="presentableId" value="LOCAL-00088" />
-      <option name="project" value="LOCAL" />
-      <updated>1779386455598</updated>
-    </task>
-    <task id="LOCAL-00089" summary="remove old functions">
-      <option name="closed" value="true" />
-      <created>1779406139912</created>
-      <option name="number" value="00089" />
-      <option name="presentableId" value="LOCAL-00089" />
-      <option name="project" value="LOCAL" />
-      <updated>1779406139914</updated>
-    </task>
-    <task id="LOCAL-00090" summary="refactored endpoints and added sendMail">
-      <option name="closed" value="true" />
-      <created>1779406212192</created>
-      <option name="number" value="00090" />
-      <option name="presentableId" value="LOCAL-00090" />
-      <option name="project" value="LOCAL" />
-      <updated>1779406212192</updated>
+      <workItem from="1780499802246" duration="9667000" />
+      <workItem from="1791067740894" duration="4245000" />
+      <workItem from="1791165578005" duration="1656000" />
+      <workItem from="1791222729186" duration="24584000" />
+      <workItem from="1791572468800" duration="4136000" />
+      <workItem from="1791847345811" duration="3128000" />
+      <workItem from="1796587510333" duration="14737000" />
     </task>
     <task id="LOCAL-00091" summary="added prefix field">
       <option name="closed" value="true" />
@@ -601,63 +505,135 @@
       <option name="project" value="LOCAL" />
       <updated>1780521358192</updated>
     </task>
-    <task id="LOCAL-00124" summary="updated send email">
+    <task id="LOCAL-00124" summary="updated workspace">
       <option name="closed" value="true" />
-      <created>1780528020546</created>
+      <created>1791075546675</created>
       <option name="number" value="00124" />
       <option name="presentableId" value="LOCAL-00124" />
       <option name="project" value="LOCAL" />
-      <updated>1780528020546</updated>
+      <updated>1791075546676</updated>
     </task>
-    <task id="LOCAL-00125" summary="added qr code module">
+    <task id="LOCAL-00125" summary="feat(sidebar): redesign user profile dropdown and migrate icons to tabler">
       <option name="closed" value="true" />
-      <created>1783467549782</created>
+      <created>1796531939939</created>
       <option name="number" value="00125" />
       <option name="presentableId" value="LOCAL-00125" />
       <option name="project" value="LOCAL" />
-      <updated>1783467549782</updated>
+      <updated>1796531939939</updated>
     </task>
-    <task id="LOCAL-00126" summary="added qr code module">
+    <task id="LOCAL-00126" summary="style(table): separate pagination container and improve mobile responsiveness">
       <option name="closed" value="true" />
-      <created>1783548866795</created>
+      <created>1796532978630</created>
       <option name="number" value="00126" />
       <option name="presentableId" value="LOCAL-00126" />
       <option name="project" value="LOCAL" />
-      <updated>1783548866796</updated>
+      <updated>1796532978631</updated>
     </task>
-    <task id="LOCAL-00127" summary="refactored QrAnalyticsTab">
+    <task id="LOCAL-00127" summary="refactor(users): optimize UsersTable columns and migrate icons to tabler">
       <option name="closed" value="true" />
-      <created>1783550033653</created>
+      <created>1796534947417</created>
       <option name="number" value="00127" />
       <option name="presentableId" value="LOCAL-00127" />
       <option name="project" value="LOCAL" />
-      <updated>1783550033653</updated>
+      <updated>1796534947417</updated>
     </task>
-    <task id="LOCAL-00128" summary="added status field">
+    <task id="LOCAL-00128" summary="feat(users): redesign user attendances panel with clipboard screenshot export and summary card">
       <option name="closed" value="true" />
-      <created>1783550878477</created>
+      <created>1796537108411</created>
       <option name="number" value="00128" />
       <option name="presentableId" value="LOCAL-00128" />
       <option name="project" value="LOCAL" />
-      <updated>1783550878477</updated>
+      <updated>1796537108411</updated>
     </task>
-    <task id="LOCAL-00129">
+    <task id="LOCAL-00129" summary="feat(users): redesign user attendances panel with clipboard screenshot export and summary card">
       <option name="closed" value="true" />
-      <created>1794339056018</created>
+      <created>1796537157350</created>
       <option name="number" value="00129" />
       <option name="presentableId" value="LOCAL-00129" />
       <option name="project" value="LOCAL" />
-      <updated>1794339056019</updated>
+      <updated>1796537157350</updated>
     </task>
-    <task id="LOCAL-00130" summary="update version node">
+    <task id="LOCAL-00130" summary="feat(quotations): redesign quotation form layout, auto-growing editors, and migrate icons to tabler">
       <option name="closed" value="true" />
-      <created>1794340372956</created>
+      <created>1796538178076</created>
       <option name="number" value="00130" />
       <option name="presentableId" value="LOCAL-00130" />
       <option name="project" value="LOCAL" />
-      <updated>1794340372956</updated>
+      <updated>1796538178076</updated>
     </task>
-    <option name="localTasksCounter" value="131" />
+    <task id="LOCAL-00131" summary="feat(quotations): redesign quotation form layout, auto-growing editors, and migrate icons to tabler">
+      <option name="closed" value="true" />
+      <created>1796538219635</created>
+      <option name="number" value="00131" />
+      <option name="presentableId" value="LOCAL-00131" />
+      <option name="project" value="LOCAL" />
+      <updated>1796538219635</updated>
+    </task>
+    <task id="LOCAL-00132" summary="feat(commissions): add sales commissions module with voucher upload and management">
+      <option name="closed" value="true" />
+      <created>1796539254087</created>
+      <option name="number" value="00132" />
+      <option name="presentableId" value="LOCAL-00132" />
+      <option name="project" value="LOCAL" />
+      <updated>1796539254087</updated>
+    </task>
+    <task id="LOCAL-00133" summary="feat(sidebar): add module search filter and responsive mobile drawer">
+      <option name="closed" value="true" />
+      <created>1796540573237</created>
+      <option name="number" value="00133" />
+      <option name="presentableId" value="LOCAL-00133" />
+      <option name="project" value="LOCAL" />
+      <updated>1796540573237</updated>
+    </task>
+    <task id="LOCAL-00134" summary="refactor(suppliers): optimize suppliers module, migrate icons to tabler, and improve table UI">
+      <option name="closed" value="true" />
+      <created>1796589614027</created>
+      <option name="number" value="00134" />
+      <option name="presentableId" value="LOCAL-00134" />
+      <option name="project" value="LOCAL" />
+      <updated>1796589614028</updated>
+    </task>
+    <task id="LOCAL-00135" summary="feat(entries): redesign entries module with CRM layout, responsive bubbles, and Tabler icons">
+      <option name="closed" value="true" />
+      <created>1796614173013</created>
+      <option name="number" value="00135" />
+      <option name="presentableId" value="LOCAL-00135" />
+      <option name="project" value="LOCAL" />
+      <updated>1796614173013</updated>
+    </task>
+    <task id="LOCAL-00136" summary="refactor(contacts): add header with search, unify CRM cards, and migrate icons to Tabler">
+      <option name="closed" value="true" />
+      <created>1796615020217</created>
+      <option name="number" value="00136" />
+      <option name="presentableId" value="LOCAL-00136" />
+      <option name="project" value="LOCAL" />
+      <updated>1796615020217</updated>
+    </task>
+    <task id="LOCAL-00137" summary="refactor(sites): redesign connected sites view, fix form validation, and migrate icons to Tabler">
+      <option name="closed" value="true" />
+      <created>1796616319094</created>
+      <option name="number" value="00137" />
+      <option name="presentableId" value="LOCAL-00137" />
+      <option name="project" value="LOCAL" />
+      <updated>1796616319094</updated>
+    </task>
+    <task id="LOCAL-00138" summary="feat(assistances,profile): redesign attendance marking, biometric registration, and add face tab in profile">
+      <option name="closed" value="true" />
+      <created>1796628388786</created>
+      <option name="number" value="00138" />
+      <option name="presentableId" value="LOCAL-00138" />
+      <option name="project" value="LOCAL" />
+      <updated>1796628388787</updated>
+    </task>
+    <task id="LOCAL-00139" summary="style(auth): enhance login and register views with ambient background, step transitions, and vibrant accents">
+      <option name="closed" value="true" />
+      <created>1796629340802</created>
+      <option name="number" value="00139" />
+      <option name="presentableId" value="LOCAL-00139" />
+      <option name="project" value="LOCAL" />
+      <updated>1796629340802</updated>
+    </task>
+    <option name="localTasksCounter" value="140" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -675,14 +651,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="updated git ignore" />
-    <MESSAGE value="fix(mailer): parse bcc emails string into array for admin contact entry" />
-    <MESSAGE value="refactored avatar size" />
-    <MESSAGE value="updated order in entries" />
-    <MESSAGE value="style(bubbles): add vertical scroll to container and hide scrollbar" />
-    <MESSAGE value="feat(users): add allowedSites restriction to user profile and activity monitor" />
-    <MESSAGE value="feat(sites): add linkedinType selection to social media config" />
-    <MESSAGE value="feat(sites): handle dynamic linkedin url based on account type in mailer and ui" />
     <MESSAGE value="feat(mailer): support dynamic custom SMTP transporters with global fallback" />
     <MESSAGE value="refactor(mailer): extract getSiteSmtpDetails utility to avoid code duplication" />
     <MESSAGE value="feat(mailer): migrate custom SMTP architecture from service alias to host and port" />
@@ -694,12 +662,20 @@
     <MESSAGE value="setup reply modal and scaffold subcollection endpoint" />
     <MESSAGE value="format code" />
     <MESSAGE value="updated api domain" />
-    <MESSAGE value="updated send email" />
-    <MESSAGE value="added qr code module" />
-    <MESSAGE value="refactored QrAnalyticsTab" />
-    <MESSAGE value="added status field" />
-    <MESSAGE value="updated app" />
-    <MESSAGE value="update version node" />
-    <option name="LAST_COMMIT_MESSAGE" value="update version node" />
+    <MESSAGE value="updated workspace" />
+    <MESSAGE value="feat(sidebar): redesign user profile dropdown and migrate icons to tabler" />
+    <MESSAGE value="style(table): separate pagination container and improve mobile responsiveness" />
+    <MESSAGE value="refactor(users): optimize UsersTable columns and migrate icons to tabler" />
+    <MESSAGE value="feat(users): redesign user attendances panel with clipboard screenshot export and summary card" />
+    <MESSAGE value="feat(quotations): redesign quotation form layout, auto-growing editors, and migrate icons to tabler" />
+    <MESSAGE value="feat(commissions): add sales commissions module with voucher upload and management" />
+    <MESSAGE value="feat(sidebar): add module search filter and responsive mobile drawer" />
+    <MESSAGE value="refactor(suppliers): optimize suppliers module, migrate icons to tabler, and improve table UI" />
+    <MESSAGE value="feat(entries): redesign entries module with CRM layout, responsive bubbles, and Tabler icons" />
+    <MESSAGE value="refactor(contacts): add header with search, unify CRM cards, and migrate icons to Tabler" />
+    <MESSAGE value="refactor(sites): redesign connected sites view, fix form validation, and migrate icons to Tabler" />
+    <MESSAGE value="feat(assistances,profile): redesign attendance marking, biometric registration, and add face tab in profile" />
+    <MESSAGE value="style(auth): enhance login and register views with ambient background, step transitions, and vibrant accents" />
+    <option name="LAST_COMMIT_MESSAGE" value="style(auth): enhance login and register views with ambient background, step transitions, and vibrant accents" />
   </component>
 </project>
