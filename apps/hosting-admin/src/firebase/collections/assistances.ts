@@ -53,3 +53,29 @@ export const updateAssistance = async (
   assistanceId: string,
   assistance: Partial<Assistance>
 ) => assistancesRef.doc(assistanceId).update(assistance);
+
+export const fetchAssistancesByDate = async (
+  date: string
+): Promise<Assistance[]> => {
+  const selectedDate = moment.tz(date, "YYYY-MM-DD", true, "America/Lima");
+
+  if (!selectedDate.isValid()) {
+    throw new Error("La fecha seleccionada no es válida.");
+  }
+
+  const start = selectedDate.clone().startOf("day").toDate();
+  const end = selectedDate.clone().add(1, "day").startOf("day").toDate();
+
+  const assistances = await fetchCollection<Assistance>(
+    assistancesRef
+      .where("entry.dateTimestamp", ">=", Timestamp.fromDate(start))
+      .where("entry.dateTimestamp", "<", Timestamp.fromDate(end))
+      .where("isDeleted", "==", false)
+  );
+
+  if (!assistances) {
+    throw new Error("No se pudieron consultar las asistencias.");
+  }
+
+  return assistances;
+};

@@ -256,3 +256,33 @@ export interface Contact extends DefaultFirestoreProps {
   contactId?: string;
   siteId?: string;
 }
+
+export interface DailyReport extends DefaultFirestoreProps {
+  id: string;
+  name: string;
+  userIds: string[];
+}
+
+export interface DailyReportFormData {
+  name: string;
+  userIds: string[];
+}
+
+export type DailyReportAttendanceStatus = "present" | "departed" | "absent";
+
+export interface DailyReportAttendance {
+  userId: string;
+  user: User | null;
+  status: DailyReportAttendanceStatus;
+  assistance: Assistance | null;
+}
+
+export interface DailyReportResult {
+  date: string;
+  total: number;
+  present: number;
+  departed: number;
+  absent: number;
+  attendancePercentage: number;
+  users: DailyReportAttendance[];
+}

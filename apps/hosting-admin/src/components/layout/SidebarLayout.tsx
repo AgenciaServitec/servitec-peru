@@ -395,6 +395,13 @@ export const SidebarLayout = ({
           ],
         },
         {
+          label: "Partes Diarios",
+          key: "daily-reports",
+          icon: <IconClipboardList size={16} stroke={1.75} />,
+          onClick: () => handleNavigate("/daily-reports"),
+          permission: "daily_reports_view",
+        },
+        {
           label: "Herramientas",
           key: "tools-group",
           icon: <IconTool size={16} stroke={1.75} />,
