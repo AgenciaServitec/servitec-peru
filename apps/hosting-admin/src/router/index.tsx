@@ -198,6 +198,54 @@ export function Router() {
             </AdminLayout>
           }
         />
+        <Route
+          path="inventory/products/:productId"
+          element={
+            <AdminLayout>
+              <A.ProductIntegration />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="inventory/products"
+          element={
+            <AdminLayout>
+              <A.ProductsIntegrations />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="inventory/branches/:branchId"
+          element={
+            <AdminLayout>
+              <A.BranchIntegration />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="inventory/branches"
+          element={
+            <AdminLayout>
+              <A.BranchIntegration />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="commissions"
+          element={
+            <AdminLayout>
+              <A.CommissionsIntegration />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="commissions/:commissionId"
+          element={
+            <AdminLayout>
+              <A.CommissionIntegration />
+            </AdminLayout>
+          }
+        />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

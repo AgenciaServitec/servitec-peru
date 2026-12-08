@@ -1,360 +1,485 @@
 import { useEffect, useState } from "react";
-import styled, { css } from "styled-components";
-import { Card, Progress, Spin } from "antd";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faClock,
-  faSignOutAlt,
-  faUsers,
-} from "@fortawesome/free-solid-svg-icons";
-import type { Assistance } from "../../globalTypes.ts";
+import styled, { css, keyframes } from "styled-components";
+import { Avatar, Spin } from "antd";
+import { CheckCircle2, Clock, LogOut, UserCheck, Users } from "lucide-react";
+import type { Assistance } from "../../globalTypes";
 import { fetchTodayAllAssistances } from "../../firebase/collections";
 
 export const AssistanceMonitor = () => {
   const [assistances, setAssistances] = useState<Assistance[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<"working" | "finished" | "all">(
+    "working"
+  );
 
   useEffect(() => {
-    fetchTodayAllAssistances().then((data) => {
-      setAssistances(data || []);
-      setLoading(false);
-    });
+    fetchTodayAllAssistances()
+      .then((data) => {
+        setAssistances(data || []);
+      })
+      .catch(() => {
+        setAssistances([]);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   const workingNow = assistances.filter((a) => a.entry && !a.outlet?.date);
   const finishedToday = assistances.filter((a) => a.outlet?.date);
-  const total = assistances.length || 1;
-  const percentActive = Math.round((workingNow.length / total) * 100);
+  const total = assistances.length;
+  const percentActive =
+    total > 0 ? Math.round((workingNow.length / total) * 100) : 0;
+
+  const formatTime = (dateStr?: string) => {
+    if (!dateStr) return "--:--";
+    const parts = dateStr.split(" ");
+    return parts[1] || dateStr;
+  };
+
+  const filteredList =
+    filter === "working"
+      ? workingNow
+      : filter === "finished"
+        ? finishedToday
+        : assistances;
 
   if (loading) {
     return (
-      <LoadingWrapper>
-        <Spin tip="Sincronizando personal..." />
-      </LoadingWrapper>
+      <LoadingCard>
+        <Spin tip="Cargando estado del personal..." size="small" />
+      </LoadingCard>
     );
   }
 
   return (
-    <MonitorCard>
-      <HeaderGroup>
-        <div className="title-section">
-          <SectionTitle>Estado del personal (Hoy)</SectionTitle>
-          <div className="summary-info">
-            <FontAwesomeIcon icon={faUsers} />
-            <span>
-              {workingNow.length} activos de {assistances.length} registros
-            </span>
+    <MonitorWrapper>
+      {/* 1. KPIs Superiores con Iconos Sólidos */}
+      <KpiMetricsBar>
+        <KpiItem>
+          <div className="icon-badge solid-success">
+            <UserCheck size={16} />
           </div>
-        </div>
-        <ProgressContainer>
-          <div className="progress-label">
-            <span>Productividad</span>
-            <span className="percent">{percentActive}%</span>
+          <div className="data">
+            <span className="label">En Turno</span>
+            <span className="val highlight">{workingNow.length}</span>
           </div>
-          <Progress
-            percent={percentActive}
-            showInfo={false}
-            strokeColor="#10B981" // Tu color success del theme
-            trailColor="rgba(255,255,255,0.05)"
-            size="small"
-          />
-        </ProgressContainer>
-      </HeaderGroup>
+        </KpiItem>
 
-      <div className="status-grid">
-        <StatusColumn>
-          <div className="column-header">
-            <h4 className="active">En turno</h4>
-            <span className="count-badge active">{workingNow.length}</span>
-          </div>
-          <div className="user-list">
-            {workingNow.length > 0 ? (
-              workingNow.map((a) => (
-                <UserCard key={a.id}>
-                  <div className="avatar-mini">{a.user.firstName[0]}</div>
-                  <div className="user-info">
-                    <p className="name">
-                      {a.user.firstName} {a.user.paternalSurname}
-                    </p>
-                    <div className="time-row">
-                      <FontAwesomeIcon icon={faClock} />
-                      <span>Entrada: {a.entry.date.split(" ")[1]}</span>
-                    </div>
-                  </div>
-                  <StatusDot />
-                </UserCard>
-              ))
-            ) : (
-              <EmptyState>No hay personal operativo actualmente</EmptyState>
-            )}
-          </div>
-        </StatusColumn>
+        <KpiDivider />
 
-        <StatusColumn>
-          <div className="column-header">
-            <h4 className="offline">Finalizaron</h4>
-            <span className="count-badge">{finishedToday.length}</span>
+        <KpiItem>
+          <div className="icon-badge solid-neutral">
+            <CheckCircle2 size={16} />
           </div>
-          <div className="user-list">
-            {finishedToday.length > 0 ? (
-              finishedToday.map((a) => (
-                <UserCard key={a.id} className="finished">
-                  <div className="avatar-mini gray">{a.user.firstName[0]}</div>
-                  <div className="user-info">
-                    <p className="name">{a.user.firstName}</p>
-                    <span className="time">
-                      Salió: {a.outlet.date.split(" ")[1]}
-                    </span>
-                  </div>
-                  <FontAwesomeIcon icon={faSignOutAlt} className="out-icon" />
-                </UserCard>
-              ))
-            ) : (
-              <EmptyState>Nadie ha finalizado turno aún</EmptyState>
-            )}
+          <div className="data">
+            <span className="label">Finalizados</span>
+            <span className="val">{finishedToday.length}</span>
           </div>
-        </StatusColumn>
-      </div>
-    </MonitorCard>
+        </KpiItem>
+
+        <KpiDivider />
+
+        <KpiItem>
+          <div className="icon-badge solid-primary">
+            <Users size={16} />
+          </div>
+          <div className="data">
+            <span className="label">Total Asistencias</span>
+            <span className="val">{total}</span>
+          </div>
+        </KpiItem>
+
+        <KpiProgressArea>
+          <div className="info">
+            <span>Operatividad</span>
+            <strong>{percentActive}%</strong>
+          </div>
+          <BarTrack>
+            <BarFill $percent={percentActive} />
+          </BarTrack>
+        </KpiProgressArea>
+      </KpiMetricsBar>
+
+      {/* 2. Filtro de Pestañas Limpio */}
+      <FilterTabs>
+        <TabButton
+          type="button"
+          $active={filter === "working"}
+          onClick={() => setFilter("working")}
+        >
+          En Turno ({workingNow.length})
+        </TabButton>
+        <TabButton
+          type="button"
+          $active={filter === "finished"}
+          onClick={() => setFilter("finished")}
+        >
+          Finalizados ({finishedToday.length})
+        </TabButton>
+        <TabButton
+          type="button"
+          $active={filter === "all"}
+          onClick={() => setFilter("all")}
+        >
+          Todos ({total})
+        </TabButton>
+      </FilterTabs>
+
+      {/* 3. Grid Responsiva de Personal */}
+      {filteredList.length > 0 ? (
+        <CardsGrid>
+          {filteredList.map((a) => {
+            const isWorking = !!(a.entry && !a.outlet?.date);
+            const fullName =
+              `${a.user?.firstName || ""} ${a.user?.paternalSurname || ""}`.trim();
+
+            return (
+              <TechnicianCard key={a.id} $isWorking={isWorking}>
+                <CardHeader>
+                  <Avatar
+                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${a.user?.firstName}`}
+                  />
+                  <UserInfo>
+                    <h5 className="name">{fullName || "Técnico"}</h5>
+                    <span className="role-tag">Técnico Operativo</span>
+                  </UserInfo>
+                  <SolidStatusBadge $isWorking={isWorking}>
+                    {isWorking ? (
+                      <>
+                        <DotLive /> Activo
+                      </>
+                    ) : (
+                      "Salida"
+                    )}
+                  </SolidStatusBadge>
+                </CardHeader>
+
+                <CardFooter>
+                  <TimeBlock>
+                    <Clock size={13} />
+                    <span>In: {formatTime(a.entry?.date)}</span>
+                  </TimeBlock>
+
+                  {a.outlet?.date && (
+                    <TimeBlock $off>
+                      <LogOut size={13} />
+                      <span>Out: {formatTime(a.outlet?.date)}</span>
+                    </TimeBlock>
+                  )}
+                </CardFooter>
+              </TechnicianCard>
+            );
+          })}
+        </CardsGrid>
+      ) : (
+        <CleanEmptyState>
+          <p>No se encontraron registros de personal para esta categoría.</p>
+        </CleanEmptyState>
+      )}
+    </MonitorWrapper>
   );
 };
 
-const MonitorCard = styled(Card)`
+/* --- ESTILOS CORREGIDOS ALINEADOS A TU THEME --- */
+
+const pulseLive = keyframes`
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+`;
+
+const MonitorWrapper = styled.div`
+  ${({ theme }) => css`
+    display: flex;
+    flex-direction: column;
+    gap: ${theme.spacing.md};
+    width: 100%;
+  `}
+`;
+
+const LoadingCard = styled.div`
   ${({ theme }) => css`
     background: ${theme.colors.bgSecondary};
     border: 1px solid ${theme.colors.border};
     border-radius: ${theme.border_radius.lg};
-
-    .ant-card-body {
-      padding: ${theme.spacing.lg};
-    }
-
-    .status-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr; /* Prioridad visual a los que están trabajando */
-      gap: ${theme.spacing.xl};
-    }
-
-    @media (max-width: 992px) {
-      .status-grid {
-        grid-template-columns: 1fr;
-        gap: ${theme.spacing.lg};
-      }
-    }
+    padding: ${theme.spacing.xl};
+    text-align: center;
   `}
 `;
 
-const HeaderGroup = styled.div`
+/* KPI Metrics Top Bar */
+const KpiMetricsBar = styled.div`
   ${({ theme }) => css`
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: ${theme.spacing.xl};
-    padding-bottom: ${theme.spacing.md};
-    border-bottom: 1px solid ${theme.colors.divider};
-
-    .title-section {
-      .summary-info {
-        display: flex;
-        align-items: center;
-        gap: ${theme.spacing.xs};
-        color: ${theme.colors.fontTertiary};
-        font-size: ${theme.font_sizes.xs};
-        margin-top: ${theme.spacing.xs};
-      }
-    }
-  `}
-`;
-
-const ProgressContainer = styled.div`
-  ${({ theme }) => css`
-    width: 160px;
-    .progress-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: ${theme.spacing.xs};
-      font-size: 11px;
-      color: ${theme.colors.fontTertiary};
-      letter-spacing: 0.5px;
-
-      .percent {
-        color: ${theme.colors.success};
-        font-weight: ${theme.font_weight.large};
-      }
-    }
-  `}
-`;
-
-const SectionTitle = styled.h2`
-  ${({ theme }) => css`
-    color: ${theme.colors.fontPrimary};
-    font-size: ${theme.font_sizes.md};
-    margin: 0;
-    font-weight: ${theme.font_weight.large};
-  `}
-`;
-
-const StatusColumn = styled.div`
-  ${({ theme }) => css`
-    .column-header {
-      display: flex;
-      align-items: center;
-      gap: ${theme.spacing.sm};
-      margin-bottom: ${theme.spacing.md};
-
-      h4 {
-        font-size: ${theme.font_sizes.sm};
-        font-weight: ${theme.font_weight.medium};
-        margin: 0;
-        letter-spacing: 0.5px;
-
-        &.active {
-          color: ${theme.colors.success};
-        }
-        &.offline {
-          color: ${theme.colors.fontTertiary};
-        }
-      }
-
-      .count-badge {
-        font-size: 10px;
-        padding: 2px 8px;
-        border-radius: ${theme.border_radius.xs};
-        background: ${theme.colors.bgTertiary};
-        color: ${theme.colors.fontTertiary};
-
-        &.active {
-          background: ${theme.colors.success}15;
-          color: ${theme.colors.success};
-        }
-      }
-    }
-
-    .user-list {
-      display: flex;
-      flex-direction: column;
-      gap: ${theme.spacing.sm};
-    }
-  `}
-`;
-
-const UserCard = styled.div`
-  ${({ theme }) => css`
-    display: flex;
-    align-items: center;
+    background: ${theme.colors.bgSecondary};
+    border: 1px solid ${theme.colors.border};
+    border-radius: ${theme.border_radius.lg};
     padding: ${theme.spacing.md};
-    background: ${theme.colors.bgTertiary};
-    border-radius: ${theme.border_radius.md};
-    gap: ${theme.spacing.md};
-    border: 1px solid transparent;
-    transition: all ${theme.transitions.fast};
+    display: flex;
+    align-items: center;
+    gap: ${theme.spacing.lg};
+    flex-wrap: wrap;
+  `}
+`;
 
-    &:hover {
-      border-color: ${theme.colors.borderHover};
-      background: ${theme.colors.bgHover};
-      transform: translateX(4px);
-    }
+const KpiItem = styled.div`
+  ${({ theme }) => css`
+    display: flex;
+    align-items: center;
+    gap: ${theme.spacing.sm};
 
-    &.finished {
-      background: transparent;
-      border: 1px dashed ${theme.colors.border};
-      opacity: 0.6;
-
-      &:hover {
-        transform: none;
-        border-color: ${theme.colors.fontTertiary};
-      }
-    }
-
-    .avatar-mini {
+    .icon-badge {
       width: 36px;
       height: 36px;
-      background: ${theme.colors.primaryAlpha};
-      color: ${theme.colors.primary};
-      border-radius: ${theme.border_radius.full};
+      border-radius: ${theme.border_radius.md};
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: ${theme.font_sizes.sm};
-      font-weight: ${theme.font_weight.large};
-      border: 1px solid ${theme.colors.primary}30;
+      box-shadow: ${theme.shadows.sm};
 
-      &.gray {
-        background: ${theme.colors.bgHover};
-        color: ${theme.colors.fontTertiary};
-        border-color: ${theme.colors.border};
+      /* FIX: Uso seguro de theme.mode */
+      &.solid-success {
+        background: ${theme.colors.success};
+        color: ${theme.mode === "dark" ? "#000000" : "#ffffff"};
       }
-    }
-
-    .user-info {
-      flex: 1;
-      .name {
+      &.solid-neutral {
+        background: ${theme.colors.borderHover};
         color: ${theme.colors.fontPrimary};
-        font-size: ${theme.font_sizes.sm};
-        margin: 0;
-        font-weight: ${theme.font_weight.medium};
       }
-      .time-row {
-        display: flex;
-        align-items: center;
-        gap: ${theme.spacing.xs};
-        color: ${theme.colors.fontTertiary};
-        font-size: ${theme.font_sizes.xs};
-        margin-top: 2px;
-      }
-      .time {
-        color: ${theme.colors.fontTertiary};
-        font-size: ${theme.font_sizes.xs};
+      &.solid-primary {
+        background: ${theme.colors.primary};
+        color: ${theme.mode === "dark" ? "#000000" : "#ffffff"};
       }
     }
 
-    .out-icon {
-      font-size: 12px;
-      color: ${theme.colors.fontDisabled};
+    .data {
+      display: flex;
+      flex-direction: column;
+
+      .label {
+        font-size: 11px;
+        color: ${theme.colors.fontTertiary};
+        line-height: 1.1;
+      }
+      .val {
+        font-size: ${theme.font_sizes.md};
+        font-weight: ${theme.font_weight.semibold};
+        color: ${theme.colors.fontPrimary};
+
+        &.highlight {
+          color: ${theme.colors.success};
+        }
+      }
     }
   `}
 `;
 
-const StatusDot = styled.div`
+const KpiDivider = styled.div`
   ${({ theme }) => css`
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
+    width: 1px;
+    height: 28px;
+    background: ${theme.colors.border};
+  `}
+`;
+
+const KpiProgressArea = styled.div`
+  ${({ theme }) => css`
+    margin-left: auto;
+    width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: ${theme.colors.fontTertiary};
+
+      strong {
+        color: ${theme.colors.success};
+      }
+    }
+  `}
+`;
+
+const BarTrack = styled.div`
+  ${({ theme }) => css`
+    width: 100%;
+    height: 6px;
+    background: ${theme.colors.bgTertiary};
+    border-radius: ${theme.border_radius.full};
+    overflow: hidden;
+  `}
+`;
+
+const BarFill = styled.div<{ $percent: number }>`
+  ${({ theme, $percent }) => css`
+    height: 100%;
+    width: ${$percent}%;
     background: ${theme.colors.success};
-    box-shadow: 0 0 10px ${theme.colors.success}40;
-    animation: pulse 2s infinite;
+    border-radius: ${theme.border_radius.full};
+    transition: width ${theme.transitions.slow};
+  `}
+`;
 
-    @keyframes pulse {
-      0% {
-        transform: scale(1);
-        opacity: 1;
-      }
-      50% {
-        transform: scale(1.2);
-        opacity: 0.7;
-      }
-      100% {
-        transform: scale(1);
-        opacity: 1;
-      }
+/* BARRA DE FILTROS PESTAÑAS */
+const FilterTabs = styled.div`
+  ${({ theme }) => css`
+    display: inline-flex;
+    align-items: center;
+    background: ${theme.colors.bgSecondary};
+    border: 1px solid ${theme.colors.border};
+    border-radius: ${theme.border_radius.md};
+    padding: 3px;
+    gap: 4px;
+    width: fit-content;
+  `}
+`;
+
+const TabButton = styled.button<{ $active: boolean }>`
+  ${({ theme, $active }) => css`
+    border: none;
+    background: ${$active ? theme.colors.bgHover : "transparent"};
+    color: ${$active ? theme.colors.fontPrimary : theme.colors.fontSecondary};
+    font-size: ${theme.font_sizes.xs};
+    font-weight: ${$active
+      ? theme.font_weight.semibold
+      : theme.font_weight.medium};
+    padding: 6px 14px;
+    border-radius: ${theme.border_radius.xs};
+    cursor: pointer;
+    transition: all ${theme.transitions.fast};
+
+    &:hover {
+      color: ${theme.colors.fontPrimary};
+      background: ${$active ? theme.colors.bgHover : theme.colors.bgTertiary};
     }
   `}
 `;
 
-const LoadingWrapper = styled.div`
-  padding: 100px 0;
-  text-align: center;
+/* Grid Responsivo */
+const CardsGrid = styled.div`
+  ${({ theme }) => css`
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: ${theme.spacing.md};
+  `}
 `;
 
-const EmptyState = styled.div`
+const TechnicianCard = styled.div<{ $isWorking: boolean }>`
+  ${({ theme, $isWorking }) => css`
+    background: ${theme.colors.bgSecondary};
+    border: 1px solid ${theme.colors.border};
+    border-radius: ${theme.border_radius.lg};
+    padding: ${theme.spacing.md};
+    display: flex;
+    flex-direction: column;
+    gap: ${theme.spacing.md};
+    transition: all ${theme.transitions.fast};
+    opacity: ${$isWorking ? 1 : 0.8};
+
+    &:hover {
+      border-color: ${$isWorking
+        ? theme.colors.primary
+        : theme.colors.borderHover};
+      transform: translateY(-2px);
+      box-shadow: ${theme.shadows.sm};
+    }
+  `}
+`;
+
+const CardHeader = styled.div`
   ${({ theme }) => css`
-    color: ${theme.colors.fontDisabled};
+    display: flex;
+    align-items: center;
+    gap: ${theme.spacing.sm};
+  `}
+`;
+
+const UserInfo = styled.div`
+  ${({ theme }) => css`
+    flex: 1;
+    overflow: hidden;
+
+    .name {
+      margin: 0;
+      font-size: ${theme.font_sizes.sm};
+      font-weight: ${theme.font_weight.medium};
+      color: ${theme.colors.fontPrimary};
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .role-tag {
+      font-size: 11px;
+      color: ${theme.colors.fontTertiary};
+      display: block;
+    }
+  `}
+`;
+
+/* FIX: Tipado de $isWorking y lectura limpia de theme.mode */
+const SolidStatusBadge = styled.div<{ $isWorking: boolean }>`
+  ${({ theme, $isWorking }) => css`
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: ${theme.font_weight.semibold};
+    padding: 3px 9px;
+    border-radius: ${theme.border_radius.full};
+    background: ${$isWorking ? theme.colors.success : theme.colors.bgTertiary};
+    color: ${$isWorking
+      ? theme.mode === "dark"
+        ? "#000000"
+        : "#ffffff"
+      : theme.colors.fontSecondary};
+    border: 1px solid ${$isWorking ? theme.colors.success : theme.colors.border};
+  `}
+`;
+
+const DotLive = styled.span`
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: ${pulseLive} 2s infinite ease-in-out;
+`;
+
+const CardFooter = styled.div`
+  ${({ theme }) => css`
+    display: flex;
+    align-items: center;
+    gap: ${theme.spacing.md};
+    padding-top: ${theme.spacing.xs};
+    border-top: 1px solid ${theme.colors.divider};
+  `}
+`;
+
+const TimeBlock = styled.div<{ $off?: boolean }>`
+  ${({ theme, $off }) => css`
+    display: flex;
+    align-items: center;
+    gap: 4px;
     font-size: ${theme.font_sizes.xs};
+    color: ${$off ? theme.colors.fontTertiary : theme.colors.fontSecondary};
+
+    svg {
+      color: ${$off ? theme.colors.fontDisabled : theme.colors.primary};
+    }
+  `}
+`;
+
+const CleanEmptyState = styled.div`
+  ${({ theme }) => css`
+    background: ${theme.colors.bgSecondary};
     border: 1px dashed ${theme.colors.border};
-    padding: ${theme.spacing.lg};
-    border-radius: ${theme.border_radius.md};
+    border-radius: ${theme.border_radius.lg};
+    padding: ${theme.spacing.xl};
     text-align: center;
-    background: ${theme.colors.bgPrimary}40;
+    color: ${theme.colors.fontTertiary};
+    font-size: ${theme.font_sizes.sm};
   `}
 `;

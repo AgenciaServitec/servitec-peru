@@ -1,32 +1,34 @@
 import React, { useEffect } from "react";
-import styled, { css } from "styled-components";
-import { EditorContent, useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
+import {
+  IconAlignCenter,
+  IconAlignLeft,
+  IconAlignRight,
+  IconArrowBackUp,
+  IconArrowForwardUp,
+  IconBold,
+  IconChevronDown,
+  IconH1,
+  IconH2,
+  IconH3,
+  IconH4,
+  IconHighlight,
+  IconItalic,
+  IconList,
+  IconListNumbers,
+  IconPilcrow,
+  IconStrikethrough,
+  IconUnderline,
+} from "@tabler/icons-react";
+import Highlight from "@tiptap/extension-highlight";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
-import Highlight from "@tiptap/extension-highlight";
-
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faAlignCenter,
-  faAlignLeft,
-  faAlignRight,
-  faBold,
-  faChevronDown,
-  faHeading,
-  faHighlighter,
-  faItalic,
-  faListOl,
-  faListUl,
-  faRedo,
-  faStrikethrough,
-  faUnderline,
-  faUndo,
-} from "@fortawesome/free-solid-svg-icons";
-import { Dropdown, Tooltip } from "../../components";
+import Underline from "@tiptap/extension-underline";
+import { EditorContent, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
 import { Menu as AntMenu } from "antd";
+import styled, { css } from "styled-components";
+import { Dropdown, Tooltip } from "../../components";
 
 interface RichTextEditorProps {
   label?: string;
@@ -36,6 +38,7 @@ interface RichTextEditorProps {
   error?: string;
   required?: boolean;
   height?: string;
+  placeholder?: string;
 }
 
 export const RichTextEditor: React.FC<RichTextEditorProps> = ({
@@ -45,7 +48,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   onChange,
   error,
   required,
-  height = "300px",
+  height = "150px",
+  placeholder = "Escribe aquí...",
 }) => {
   const editor = useEditor({
     extensions: [
@@ -62,12 +66,12 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         types: ["heading", "paragraph"],
       }),
       Placeholder.configure({
-        placeholder: "Escribe aquí...",
+        placeholder,
       }),
     ],
     content: value || "",
-    onUpdate: ({ editor }) => {
-      onChange(editor.getHTML());
+    onUpdate: ({ editor: currentEditor }) => {
+      onChange(currentEditor.getHTML());
     },
     editorProps: {
       attributes: {
@@ -80,7 +84,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   useEffect(() => {
     if (!editor) return;
     if (value !== editor.getHTML()) {
-      editor.commands.setContent(value, false);
+      editor.commands.setContent(value || "", false);
     }
   }, [value, editor]);
 
@@ -89,20 +93,42 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const headingMenu = (
     <AntMenu
       onClick={({ key }) => {
-        if (key === "p") editor.chain().focus().setParagraph().run();
-        else
+        if (key === "p") {
+          editor.chain().focus().setParagraph().run();
+        } else {
           editor
             .chain()
             .focus()
-            .toggleHeading({ level: Number(key) as any })
+            .toggleHeading({ level: Number(key) as 1 | 2 | 3 | 4 })
             .run();
+        }
       }}
       items={[
-        { key: "p", label: "Texto normal" },
-        { key: "1", label: "Heading 1" },
-        { key: "2", label: "Heading 2" },
-        { key: "3", label: "Heading 3" },
-        { key: "4", label: "Heading 4" },
+        {
+          key: "p",
+          label: "Texto normal",
+          icon: <IconPilcrow size={15} stroke={1.75} />,
+        },
+        {
+          key: "1",
+          label: "Título 1",
+          icon: <IconH1 size={15} stroke={1.75} />,
+        },
+        {
+          key: "2",
+          label: "Título 2",
+          icon: <IconH2 size={15} stroke={1.75} />,
+        },
+        {
+          key: "3",
+          label: "Título 3",
+          icon: <IconH3 size={15} stroke={1.75} />,
+        },
+        {
+          key: "4",
+          label: "Título 4",
+          icon: <IconH4 size={15} stroke={1.75} />,
+        },
       ]}
     />
   );
@@ -117,12 +143,12 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         {
           key: "bullet",
           label: "Lista con viñetas",
-          icon: <FontAwesomeIcon icon={faListUl} />,
+          icon: <IconList size={15} stroke={1.75} />,
         },
         {
           key: "ordered",
           label: "Lista numerada",
-          icon: <FontAwesomeIcon icon={faListOl} />,
+          icon: <IconListNumbers size={15} stroke={1.75} />,
         },
       ]}
     />
@@ -136,23 +162,25 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         </Label>
       )}
 
-      <EditorWrapper $height={height} $hasError={!!error}>
+      <EditorWrapper $hasError={!!error}>
         <Toolbar>
           <ToolbarGroup>
             <Tooltip title="Deshacer">
               <ToolbarButton
                 type="button"
                 onClick={() => editor.chain().focus().undo().run()}
+                disabled={!editor.can().undo()}
               >
-                <FontAwesomeIcon icon={faUndo} />
+                <IconArrowBackUp size={16} stroke={1.75} />
               </ToolbarButton>
             </Tooltip>
             <Tooltip title="Rehacer">
               <ToolbarButton
                 type="button"
                 onClick={() => editor.chain().focus().redo().run()}
+                disabled={!editor.can().redo()}
               >
-                <FontAwesomeIcon icon={faRedo} />
+                <IconArrowForwardUp size={16} stroke={1.75} />
               </ToolbarButton>
             </Tooltip>
           </ToolbarGroup>
@@ -164,20 +192,12 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   type="button"
                   $active={editor.isActive("heading")}
                 >
-                  <FontAwesomeIcon
-                    icon={faHeading}
-                    style={{ marginRight: 4 }}
-                  />
-                  <FontAwesomeIcon
-                    icon={faChevronDown}
-                    style={{ fontSize: 10 }}
-                  />
+                  <IconH1 size={16} stroke={1.75} style={{ marginRight: 3 }} />
+                  <IconChevronDown size={13} stroke={1.75} />
                 </ToolbarButton>
               </Tooltip>
             </Dropdown>
-          </ToolbarGroup>
 
-          <ToolbarGroup>
             <Dropdown overlay={listMenu} trigger={["click"]}>
               <Tooltip title="Listas">
                 <ToolbarButton
@@ -187,14 +207,20 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     editor.isActive("orderedList")
                   }
                 >
-                  <FontAwesomeIcon
-                    icon={editor.isActive("orderedList") ? faListOl : faListUl}
-                    style={{ marginRight: 4 }}
-                  />
-                  <FontAwesomeIcon
-                    icon={faChevronDown}
-                    style={{ fontSize: 10 }}
-                  />
+                  {editor.isActive("orderedList") ? (
+                    <IconListNumbers
+                      size={16}
+                      stroke={1.75}
+                      style={{ marginRight: 3 }}
+                    />
+                  ) : (
+                    <IconList
+                      size={16}
+                      stroke={1.75}
+                      style={{ marginRight: 3 }}
+                    />
+                  )}
+                  <IconChevronDown size={13} stroke={1.75} />
                 </ToolbarButton>
               </Tooltip>
             </Dropdown>
@@ -207,7 +233,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 $active={editor.isActive("bold")}
                 onClick={() => editor.chain().focus().toggleBold().run()}
               >
-                <FontAwesomeIcon icon={faBold} />
+                <IconBold size={16} stroke={1.75} />
               </ToolbarButton>
             </Tooltip>
             <Tooltip title="Cursiva">
@@ -216,7 +242,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 $active={editor.isActive("italic")}
                 onClick={() => editor.chain().focus().toggleItalic().run()}
               >
-                <FontAwesomeIcon icon={faItalic} />
+                <IconItalic size={16} stroke={1.75} />
               </ToolbarButton>
             </Tooltip>
             <Tooltip title="Subrayado">
@@ -225,7 +251,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 $active={editor.isActive("underline")}
                 onClick={() => editor.chain().focus().toggleUnderline().run()}
               >
-                <FontAwesomeIcon icon={faUnderline} />
+                <IconUnderline size={16} stroke={1.75} />
               </ToolbarButton>
             </Tooltip>
             <Tooltip title="Tachado">
@@ -234,7 +260,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 $active={editor.isActive("strike")}
                 onClick={() => editor.chain().focus().toggleStrike().run()}
               >
-                <FontAwesomeIcon icon={faStrikethrough} />
+                <IconStrikethrough size={16} stroke={1.75} />
               </ToolbarButton>
             </Tooltip>
             <Tooltip title="Resaltar">
@@ -243,13 +269,13 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 $active={editor.isActive("highlight")}
                 onClick={() => editor.chain().focus().toggleHighlight().run()}
               >
-                <FontAwesomeIcon icon={faHighlighter} />
+                <IconHighlight size={16} stroke={1.75} />
               </ToolbarButton>
             </Tooltip>
           </ToolbarGroup>
 
           <ToolbarGroup>
-            <Tooltip title="Izquierda">
+            <Tooltip title="Alinear a la izquierda">
               <ToolbarButton
                 type="button"
                 $active={editor.isActive({ textAlign: "left" })}
@@ -257,10 +283,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   editor.chain().focus().setTextAlign("left").run()
                 }
               >
-                <FontAwesomeIcon icon={faAlignLeft} />
+                <IconAlignLeft size={16} stroke={1.75} />
               </ToolbarButton>
             </Tooltip>
-            <Tooltip title="Centro">
+            <Tooltip title="Alinear al centro">
               <ToolbarButton
                 type="button"
                 $active={editor.isActive({ textAlign: "center" })}
@@ -268,10 +294,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   editor.chain().focus().setTextAlign("center").run()
                 }
               >
-                <FontAwesomeIcon icon={faAlignCenter} />
+                <IconAlignCenter size={16} stroke={1.75} />
               </ToolbarButton>
             </Tooltip>
-            <Tooltip title="Derecha">
+            <Tooltip title="Alinear a la derecha">
               <ToolbarButton
                 type="button"
                 $active={editor.isActive({ textAlign: "right" })}
@@ -279,13 +305,16 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   editor.chain().focus().setTextAlign("right").run()
                 }
               >
-                <FontAwesomeIcon icon={faAlignRight} />
+                <IconAlignRight size={16} stroke={1.75} />
               </ToolbarButton>
             </Tooltip>
           </ToolbarGroup>
         </Toolbar>
 
-        <EditorContainer $height={height}>
+        <EditorContainer
+          $height={height}
+          onClick={() => editor.chain().focus().run()}
+        >
           <EditorContent editor={editor} />
         </EditorContainer>
       </EditorWrapper>
@@ -295,11 +324,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   );
 };
 
-/* --- ESTILOS --- */
-
 const Container = styled.div`
   width: 100%;
-  margin-bottom: ${({ theme }) => theme.spacing.md};
 `;
 
 const Label = styled.label`
@@ -308,11 +334,8 @@ const Label = styled.label`
     align-items: center;
     margin-bottom: ${theme.spacing.xs};
     font-weight: ${theme.font_weight.medium};
-    color: ${theme.colors.fontTertiary};
-    font-size: ${theme.font_sizes.xs};
-    padding: 0 ${theme.spacing.xs};
-    background-color: ${theme.colors.bgPrimary};
-    border-radius: ${theme.border_radius.xs};
+    color: ${theme.colors.fontPrimary};
+    font-size: ${theme.font_sizes.sm};
 
     .required {
       color: ${theme.colors.error};
@@ -321,7 +344,7 @@ const Label = styled.label`
   `}
 `;
 
-const EditorWrapper = styled.div<{ $height: string; $hasError: boolean }>`
+const EditorWrapper = styled.div<{ $hasError: boolean }>`
   ${({ theme, $hasError }) => css`
     border-radius: ${theme.border_radius.md};
     border: 1px solid ${$hasError ? theme.colors.error : theme.colors.border};
@@ -329,12 +352,14 @@ const EditorWrapper = styled.div<{ $height: string; $hasError: boolean }>`
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: all ${theme.transitions.fast};
+    transition:
+      border-color ${theme.transitions.fast},
+      box-shadow ${theme.transitions.fast};
 
     &:focus-within {
       border-color: ${$hasError ? theme.colors.error : theme.colors.primary};
-      box-shadow: 0 0 0 2px
-        ${$hasError ? `${theme.colors.error}26` : theme.colors.primaryAlpha};
+      box-shadow: 0 0 0 1px
+        ${$hasError ? theme.colors.error : theme.colors.primary};
     }
   `}
 `;
@@ -345,22 +370,23 @@ const Toolbar = styled.div`
     align-items: center;
     flex-wrap: wrap;
     gap: 4px;
-    padding: 6px;
-    border-bottom: 1px solid ${theme.colors.border}40;
-    background: #111;
+    padding: 6px 8px;
+    background: ${theme.colors.bgTertiary};
+    border-bottom: 1px solid ${theme.colors.border};
   `}
 `;
 
 const ToolbarGroup = styled.div`
   ${({ theme }) => css`
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 2px;
-    padding: 0 4px;
-    border-right: 1px solid ${theme.colors.border}20;
+    padding-right: 8px;
+    border-right: 1px solid ${theme.colors.border};
 
     &:last-child {
       border-right: none;
+      padding-right: 0;
     }
   `}
 `;
@@ -368,26 +394,25 @@ const ToolbarGroup = styled.div`
 const ToolbarButton = styled.button<{ $active?: boolean }>`
   ${({ theme, $active }) => css`
     border: none;
-    padding: 7px 9px;
-    border-radius: 6px;
-    font-size: 14px;
-    background: ${$active ? "#222" : "transparent"};
-    color: ${$active ? theme.colors.primary : "#999"};
+    padding: 5px 6px;
+    border-radius: ${theme.border_radius.xs};
+    background: ${$active ? theme.colors.bgHover : "transparent"};
+    color: ${$active ? theme.colors.primary : theme.colors.fontSecondary};
     cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
+    transition: all ${theme.transitions.fast};
+    display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    &:hover {
-      background: #222;
-      color: #fff;
+    &:hover:not(:disabled) {
+      background: ${theme.colors.bgHover};
+      color: ${theme.colors.fontPrimary};
     }
 
-    ${$active &&
-    css`
-      box-shadow: inset 0 0 0 1px ${theme.colors.primary}30;
-    `}
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   `}
 `;
 
@@ -395,14 +420,25 @@ const EditorContainer = styled.div<{ $height: string }>`
   ${({ theme, $height }) => css`
     background: ${theme.colors.bgSecondary};
     color: ${theme.colors.fontPrimary};
-    flex: 1;
+    cursor: text;
+    width: 100%;
 
     .tiptap-editor-content {
       min-height: ${$height};
-      padding: ${theme.spacing.md}; /* <--- REINTEGRADO EL PADDING */
+      height: auto;
+      padding: 12px 14px;
       outline: none;
       font-size: ${theme.font_sizes.sm};
       line-height: 1.6;
+      word-break: break-word;
+
+      p {
+        margin: 0 0 0.45em;
+      }
+
+      p:last-child {
+        margin-bottom: 0;
+      }
 
       p.is-editor-empty:first-child::before {
         color: ${theme.colors.fontTertiary};
@@ -416,20 +452,20 @@ const EditorContainer = styled.div<{ $height: string }>`
       h2,
       h3,
       h4 {
-        margin: ${theme.spacing.md} 0 ${theme.spacing.xs};
+        margin: ${theme.spacing.sm} 0 ${theme.spacing.xs};
         color: ${theme.colors.fontPrimary};
-        line-height: 1.2;
+        line-height: 1.25;
       }
 
       ul,
       ol {
         padding-left: ${theme.spacing.lg};
-        margin-bottom: ${theme.spacing.sm};
+        margin: 0 0 ${theme.spacing.sm};
       }
 
       mark {
-        background-color: ${theme.colors.primary}40;
-        color: inherit;
+        background-color: ${theme.colors.primaryAlpha};
+        color: ${theme.colors.primary};
         border-radius: 2px;
         padding: 0 2px;
       }
@@ -443,6 +479,5 @@ const ErrorText = styled.span`
     margin-top: ${theme.spacing.xs};
     color: ${theme.colors.error};
     font-size: ${theme.font_sizes.xs};
-    padding-left: ${theme.spacing.xs};
   `}
 `;

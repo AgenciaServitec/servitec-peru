@@ -1,13 +1,19 @@
-import * as yup from "yup";
-import { Controller, useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useDefaultFirestoreProps, useFormUtils } from "../../../hooks";
+import { IconFileTypePdf } from "@tabler/icons-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Button, Spin } from "antd";
+import dayjs from "dayjs";
+import { capitalize } from "lodash";
+import { Controller, useForm } from "react-hook-form";
 import {
   type NavigateFunction,
   useNavigate,
   useParams,
 } from "react-router-dom";
-import { useEffect, useState } from "react";
+import styled, { css } from "styled-components";
+import * as yup from "yup";
+import { useApiDataByDniOrRucGet } from "../../../api";
 import {
   CanAccess,
   Col,
@@ -21,21 +27,16 @@ import {
   Select,
   Title,
 } from "../../../components";
+import { deviceTypes, DocumentTypes } from "../../../data-list";
 import {
   addQuotationWithSequence,
   fetchQuotation,
   getQuotationId,
   updateQuotation,
 } from "../../../firebase/collections";
-import { Button, Spin } from "antd";
-import { deviceTypes, DocumentTypes } from "../../../data-list";
-import { capitalize } from "lodash";
-import { useApiDataByDniOrRucGet } from "../../../api";
-import dayjs from "dayjs";
 import type { Quotation, QuotationFormData } from "../../../globalTypes.ts";
-import { faFilePdf } from "@fortawesome/free-solid-svg-icons";
+import { useDefaultFirestoreProps, useFormUtils } from "../../../hooks";
 import { theme } from "../../../styles";
-import { useQueryClient } from "@tanstack/react-query";
 
 export interface IdentityResponse {
   firstName?: string;
@@ -57,6 +58,58 @@ interface QuotationProps {
   navigate: NavigateFunction;
 }
 
+const quotationSchema = yup.object({
+  client: yup.object({
+    document: yup.object({
+      type: yup.string().required(),
+      number: yup.string().required(),
+    }),
+    companyName: yup.string(),
+    firstName: yup.string(),
+    paternalSurname: yup.string(),
+    maternalSurname: yup.string(),
+    phone: yup.object({
+      prefix: yup.string().default("+51"),
+      number: yup.string(),
+    }),
+    email: yup.string().email(),
+    address: yup.string(),
+  }),
+  device: yup.object({
+    type: yup.string().required(),
+    brand: yup.string(),
+    model: yup.string(),
+    serialNumber: yup.string(),
+    color: yup.string(),
+    condition: yup.string(),
+    accessories: yup.string(),
+    ram: yup.string(),
+    processor: yup.string(),
+    operationSystem: yup.string(),
+  }),
+  reportedIssue: yup.string().nullable(),
+  analysis: yup.string().nullable(),
+  solutionAndRecommendations: yup.string().nullable(),
+  quotationDetails: yup
+    .array()
+    .of(
+      yup.object({
+        description: yup.string().nullable(),
+        quantity: yup.number().min(1),
+        unitPrice: yup.number().min(0),
+        subTotal: yup.number().min(0),
+      })
+    )
+    .min(0)
+    .default([]),
+});
+
+const convertToText = (html: string): string => {
+  if (!html) return "";
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  return doc.body.textContent || "";
+};
+
 export function QuotationIntegration() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -67,11 +120,8 @@ export function QuotationIntegration() {
   const [quotation, setQuotation] = useState<Partial<Quotation>>({});
   const [loading, setLoading] = useState(false);
 
-  const {
-    getDataByDniOrRuc,
-    getDataByDniOrRucLoading,
-    getDataByDniOrRucResponse,
-  } = useApiDataByDniOrRucGet(documentType);
+  const { getDataByDniOrRuc, getDataByDniOrRucLoading } =
+    useApiDataByDniOrRucGet(documentType);
 
   const isNew = quotationId === "new";
   const onGoBack = () => navigate(-1);
@@ -89,12 +139,7 @@ export function QuotationIntegration() {
       if (!_quotation) return navigate(-1);
       setQuotation(_quotation);
     })();
-  }, [quotationId, isNew]);
-
-  const convertToText = (html: string) => {
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    return doc.body.textContent || "";
-  };
+  }, [quotationId, isNew, navigate]);
 
   const mapQuotation = (formData: QuotationFormData): Quotation =>
     ({
@@ -133,10 +178,10 @@ export function QuotationIntegration() {
       reportedIssue: formData.reportedIssue,
       analysis: formData.analysis,
       solutionAndRecommendations: formData.solutionAndRecommendations,
-      reportedIssueText: convertToText(formData.reportedIssue),
-      analysisText: convertToText(formData.analysis),
+      reportedIssueText: convertToText(formData.reportedIssue || ""),
+      analysisText: convertToText(formData.analysis || ""),
       solutionAndRecommendationsText: convertToText(
-        formData.solutionAndRecommendations
+        formData.solutionAndRecommendations || ""
       ),
       quotationDetails: (formData.quotationDetails || []).map((item) => ({
         ...item,
@@ -164,7 +209,6 @@ export function QuotationIntegration() {
       }
 
       await queryClient.invalidateQueries({ queryKey: ["quotations"] });
-
       navigate("/quotations");
     } catch (e) {
       console.error(e);
@@ -174,7 +218,7 @@ export function QuotationIntegration() {
   };
 
   return (
-    <Quotation
+    <QuotationForm
       quotation={quotation}
       loading={loading}
       isNew={isNew}
@@ -188,7 +232,7 @@ export function QuotationIntegration() {
   );
 }
 
-const Quotation = ({
+const QuotationForm = ({
   quotation,
   loading,
   isNew,
@@ -201,52 +245,6 @@ const Quotation = ({
 }: QuotationProps) => {
   const [foundInApi, setFoundInApi] = useState(false);
 
-  const schema = yup.object({
-    client: yup.object({
-      document: yup.object({
-        type: yup.string().required(),
-        number: yup.string().required(),
-      }),
-      companyName: yup.string(),
-      firstName: yup.string(),
-      paternalSurname: yup.string(),
-      maternalSurname: yup.string(),
-      phone: yup.object({
-        prefix: yup.string().default("+51"),
-        number: yup.string(),
-      }),
-      email: yup.string().email(),
-      address: yup.string(),
-    }),
-    device: yup.object({
-      type: yup.string().required(),
-      brand: yup.string(),
-      model: yup.string(),
-      serialNumber: yup.string(),
-      color: yup.string(),
-      condition: yup.string(),
-      accessories: yup.string(),
-      ram: yup.string(),
-      processor: yup.string(),
-      operationSystem: yup.string(),
-    }),
-    reportedIssue: yup.string().nullable(),
-    analysis: yup.string().nullable(),
-    solutionAndRecommendations: yup.string().nullable(),
-    quotationDetails: yup
-      .array()
-      .of(
-        yup.object({
-          description: yup.string().nullable(),
-          quantity: yup.number().min(1),
-          unitPrice: yup.number().min(0),
-          subTotal: yup.number().min(0),
-        })
-      )
-      .min(0)
-      .default([]),
-  });
-
   const {
     formState: { errors },
     handleSubmit,
@@ -255,29 +253,27 @@ const Quotation = ({
     watch,
     setValue,
   } = useForm({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(quotationSchema),
   });
 
-  const { required, error } = useFormUtils({ errors, schema });
+  const { required, error } = useFormUtils({ errors, schema: quotationSchema });
+
+  const docType = watch("client.document.type");
+  const documentNumber = watch("client.document.number") || "";
 
   useEffect(() => {
-    setDocumentType(watch("client.document.type") || "");
-  }, [watch("client.document.type")]);
-
-  let documentNumber = watch("client.document.number") || "";
+    setDocumentType(docType || "");
+  }, [docType, setDocumentType]);
 
   useEffect(() => {
-    const docNumber = watch("client.document.number") || "";
-    const docType = watch("client.document.type");
-
     const isValidLength =
-      (docType === "dni" && docNumber.length === 8) ||
-      (docType === "ruc" && docNumber.length === 11);
+      (docType === "dni" && documentNumber.length === 8) ||
+      (docType === "ruc" && documentNumber.length === 11);
 
     if (isValidLength && isNew) {
       (async () => {
         try {
-          const data = await getDataByDniOrRuc(docNumber);
+          const data = await getDataByDniOrRuc(documentNumber);
 
           if (data && (data.firstName || data.companyName)) {
             setFoundInApi(true);
@@ -311,12 +307,12 @@ const Quotation = ({
           setFoundInApi(false);
         }
       })();
-    } else {
-      if (!isNew) setFoundInApi(false);
+    } else if (!isNew) {
+      setFoundInApi(false);
     }
-  }, [documentNumber, isNew]);
+  }, [documentNumber, docType, isNew, getDataByDniOrRuc, setValue]);
 
-  const resetForm = () => {
+  useEffect(() => {
     reset({
       client: {
         document: {
@@ -350,42 +346,43 @@ const Quotation = ({
       solutionAndRecommendations: quotation?.solutionAndRecommendations || "",
       quotationDetails: quotation?.quotationDetails || [],
     });
-  };
-
-  useEffect(() => {
-    resetForm();
-  }, [quotation]);
+  }, [quotation, reset]);
 
   return (
     <Row gutter={[16, 16]}>
       <Col span={24}>
-        <Row gutter={[16, 16]} justify="space-between" align="middle">
+        <Row gutter={[16, 12]} justify="space-between" align="middle">
           <Col>
-            <Title level={2}>{isNew ? "Nuevo" : "Editar"} Cotización</Title>
+            <ResponsivePageTitle level={2}>
+              {isNew ? "Nueva" : "Editar"} Cotización
+            </ResponsivePageTitle>
           </Col>
-          <Col>
-            <CanAccess permission="quotes_view_pdf">
-              <IconAction
-                tooltipTitle="PDF"
-                icon={faFilePdf}
-                iconStyles={{ color: () => theme.colors.error }}
-                onClick={() => {
-                  if (quotation?.id) {
-                    navigate(`/quotations/${quotation.id}/sheets`);
-                  }
-                }}
-              />
-            </CanAccess>
-          </Col>
+          {!isNew && (
+            <Col>
+              <CanAccess permission="quotes_view_pdf">
+                <IconAction
+                  tooltipTitle="Ver PDF"
+                  icon={<IconFileTypePdf size={22} stroke={1.75} />}
+                  iconStyles={{ color: () => theme.colors.error }}
+                  onClick={() => {
+                    if (quotation?.id) {
+                      navigate(`/quotations/${quotation.id}/sheets`);
+                    }
+                  }}
+                />
+              </CanAccess>
+            </Col>
+          )}
         </Row>
       </Col>
+
       <Col span={24}>
         <Form onSubmit={handleSubmit(onSubmit)}>
-          <Row gutter={[16, 16]}>
+          <Row gutter={[16, 20]}>
             <Col span={24}>
               <ComponentContainer.group label="Datos del Cliente">
                 <Row gutter={[16, 16]}>
-                  <Col span={24}>
+                  <Col xs={24} md={12}>
                     <Controller
                       name="client.document.type"
                       control={control}
@@ -402,7 +399,7 @@ const Quotation = ({
                       )}
                     />
                   </Col>
-                  <Col span={24}>
+                  <Col xs={24} md={12}>
                     <Controller
                       name="client.document.number"
                       control={control}
@@ -415,15 +412,14 @@ const Quotation = ({
                           error={error(name)}
                           required={required(name)}
                           suffix={
-                            getDataByDniOrRucLoading && (
-                              <Spin size="1x" style={{ padding: ".1em" }} />
-                            )
+                            getDataByDniOrRucLoading && <Spin size="small" />
                           }
                         />
                       )}
                     />
                   </Col>
-                  {watch("client.document.type") === "ruc" ? (
+
+                  {docType === "ruc" ? (
                     <Col span={24}>
                       <Controller
                         name="client.companyName"
@@ -444,7 +440,7 @@ const Quotation = ({
                   ) : (
                     <Col span={24}>
                       <Row gutter={[16, 16]}>
-                        <Col span={24} md={8}>
+                        <Col xs={24} md={8}>
                           <Controller
                             name="client.firstName"
                             control={control}
@@ -461,7 +457,7 @@ const Quotation = ({
                             )}
                           />
                         </Col>
-                        <Col span={24} md={8}>
+                        <Col xs={24} md={8}>
                           <Controller
                             name="client.paternalSurname"
                             control={control}
@@ -478,7 +474,7 @@ const Quotation = ({
                             )}
                           />
                         </Col>
-                        <Col span={24} md={8}>
+                        <Col xs={24} md={8}>
                           <Controller
                             name="client.maternalSurname"
                             control={control}
@@ -498,7 +494,8 @@ const Quotation = ({
                       </Row>
                     </Col>
                   )}
-                  <Col span={24}>
+
+                  <Col xs={24} md={12}>
                     <Controller
                       name="client.phone.number"
                       control={control}
@@ -514,7 +511,7 @@ const Quotation = ({
                       )}
                     />
                   </Col>
-                  <Col span={24}>
+                  <Col xs={24} md={12}>
                     <Controller
                       name="client.email"
                       control={control}
@@ -549,6 +546,7 @@ const Quotation = ({
                 </Row>
               </ComponentContainer.group>
             </Col>
+
             <Col span={24}>
               <ComponentContainer.group label="Datos del dispositivo">
                 <Row gutter={[16, 16]}>
@@ -569,7 +567,7 @@ const Quotation = ({
                       )}
                     />
                   </Col>
-                  <Col span={24} md={8}>
+                  <Col xs={24} md={8}>
                     <Controller
                       name="device.serialNumber"
                       control={control}
@@ -585,7 +583,7 @@ const Quotation = ({
                       )}
                     />
                   </Col>
-                  <Col span={24} md={8}>
+                  <Col xs={24} md={8}>
                     <Controller
                       name="device.brand"
                       control={control}
@@ -601,7 +599,7 @@ const Quotation = ({
                       )}
                     />
                   </Col>
-                  <Col span={24} md={8}>
+                  <Col xs={24} md={8}>
                     <Controller
                       name="device.model"
                       control={control}
@@ -617,7 +615,7 @@ const Quotation = ({
                       )}
                     />
                   </Col>
-                  <Col span={24} md={8}>
+                  <Col xs={24} md={8}>
                     <Controller
                       name="device.color"
                       control={control}
@@ -633,7 +631,7 @@ const Quotation = ({
                       )}
                     />
                   </Col>
-                  <Col span={24} md={8}>
+                  <Col xs={24} md={8}>
                     <Controller
                       name="device.condition"
                       control={control}
@@ -649,7 +647,7 @@ const Quotation = ({
                       )}
                     />
                   </Col>
-                  <Col span={24} md={8}>
+                  <Col xs={24} md={8}>
                     <Controller
                       name="device.accessories"
                       control={control}
@@ -665,13 +663,13 @@ const Quotation = ({
                       )}
                     />
                   </Col>
-                  <Col span={24} md={8}>
+                  <Col xs={24} md={8}>
                     <Controller
                       name="device.ram"
                       control={control}
                       render={({ field: { onChange, value, name } }) => (
                         <Input
-                          label="Ram"
+                          label="RAM"
                           name={name}
                           value={value}
                           onChange={onChange}
@@ -681,7 +679,7 @@ const Quotation = ({
                       )}
                     />
                   </Col>
-                  <Col span={24} md={8}>
+                  <Col xs={24} md={8}>
                     <Controller
                       name="device.processor"
                       control={control}
@@ -697,7 +695,7 @@ const Quotation = ({
                       )}
                     />
                   </Col>
-                  <Col span={24} md={8}>
+                  <Col xs={24} md={8}>
                     <Controller
                       name="device.operationSystem"
                       control={control}
@@ -716,72 +714,61 @@ const Quotation = ({
                 </Row>
               </ComponentContainer.group>
             </Col>
-            <Col span={24} lg={8}>
-              <Controller
-                name="reportedIssue"
-                control={control}
-                render={({ field: { onChange, value, name } }) => (
-                  <RichTextEditor
-                    label="Problema que presenta"
-                    name={name}
-                    value={value}
-                    onChange={onChange}
-                    height="200px"
-                    error={error(name)}
-                    required={required(name)}
-                  />
-                )}
-              />
-            </Col>
-            <Col span={24} lg={8}>
-              <Controller
-                name="analysis"
-                control={control}
-                render={({ field: { onChange, value, name } }) => (
-                  <RichTextEditor
-                    label="Análisis"
-                    name={name}
-                    value={value}
-                    onChange={onChange}
-                    height="200px"
-                    error={error(name)}
-                    required={required(name)}
-                  />
-                )}
-              />
-            </Col>
-            <Col span={24} lg={8}>
-              <Controller
-                name="solutionAndRecommendations"
-                control={control}
-                render={({ field: { onChange, value, name } }) => (
-                  <RichTextEditor
-                    label="Soluciones y recomendaciones"
-                    name={name}
-                    value={value}
-                    onChange={onChange}
-                    height="200px"
-                    error={error(name)}
-                    required={required(name)}
-                  />
-                )}
-              />
-            </Col>
+
             <Col span={24}>
-              <ComponentContainer.group label="Detalles de la cotización">
-                <Row gutter={[16, 16]}>
+              <ComponentContainer.group label="Diagnóstico técnico y recomendaciones">
+                <Row gutter={[16, 20]}>
                   <Col span={24}>
                     <Controller
-                      name="quotationDetails"
+                      name="reportedIssue"
                       control={control}
                       render={({ field: { onChange, value, name } }) => (
-                        <QuotationItemsTable
+                        <RichTextEditor
+                          label="Problema que presenta"
                           name={name}
-                          value={value}
-                          setValue={setValue}
+                          value={value || ""}
                           onChange={onChange}
-                          control={control}
-                          errors={errors}
+                          height="140px"
+                          placeholder="Describe la falla o síntoma reportado por el cliente..."
+                          error={error(name)}
+                          required={required(name)}
+                        />
+                      )}
+                    />
+                  </Col>
+
+                  <Col span={24}>
+                    <Controller
+                      name="analysis"
+                      control={control}
+                      render={({ field: { onChange, value, name } }) => (
+                        <RichTextEditor
+                          label="Análisis"
+                          name={name}
+                          value={value || ""}
+                          onChange={onChange}
+                          height="140px"
+                          placeholder="Detalla el diagnóstico técnico encontrado tras la revisión..."
+                          error={error(name)}
+                          required={required(name)}
+                        />
+                      )}
+                    />
+                  </Col>
+
+                  <Col span={24}>
+                    <Controller
+                      name="solutionAndRecommendations"
+                      control={control}
+                      render={({ field: { onChange, value, name } }) => (
+                        <RichTextEditor
+                          label="Soluciones y recomendaciones"
+                          name={name}
+                          value={value || ""}
+                          onChange={onChange}
+                          height="140px"
+                          placeholder="Indica los trabajos propuestos, garantías o recomendaciones..."
+                          error={error(name)}
                           required={required(name)}
                         />
                       )}
@@ -790,8 +777,21 @@ const Quotation = ({
                 </Row>
               </ComponentContainer.group>
             </Col>
+
             <Col span={24}>
-              <Row justify="end" gutter={[16, 16]}>
+              <ComponentContainer.group label="Detalles de la cotización">
+                <QuotationItemsTable
+                  name="quotationDetails"
+                  value={watch("quotationDetails")}
+                  setValue={setValue}
+                  control={control}
+                  errors={errors}
+                />
+              </ComponentContainer.group>
+            </Col>
+
+            <Col span={24}>
+              <Row justify="end" gutter={[12, 12]}>
                 <Col xs={24} sm={6} md={4}>
                   <Button
                     type="default"
@@ -822,3 +822,13 @@ const Quotation = ({
     </Row>
   );
 };
+
+const ResponsivePageTitle = styled(Title)`
+  ${({ theme }) => css`
+    margin: 0 !important;
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem) !important;
+    font-weight: ${theme.font_weight.semibold} !important;
+    line-height: 1.25 !important;
+    color: ${theme.colors.fontPrimary} !important;
+  `}
+`;

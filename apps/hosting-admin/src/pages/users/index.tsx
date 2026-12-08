@@ -1,4 +1,15 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { IconSearch } from "@tabler/icons-react";
+import { Timestamp } from "firebase/firestore";
+import { assign, isEmpty } from "lodash";
+import { useCollectionData } from "react-firebase-hooks/firestore";
+import { useNavigate } from "react-router-dom";
+import styled, { css } from "styled-components";
+import {
+  apiErrorNotification,
+  getApiErrorResponse,
+  useApiUserPatch,
+} from "../../api";
 import {
   CanAccess,
   Col,
@@ -8,21 +19,10 @@ import {
   useModalConfirm,
   useNotification,
 } from "../../components";
-import { useAuthentication, useGlobalData } from "../../providers";
-import { useNavigate } from "react-router-dom";
-import { UsersTable } from "./UsersTable";
-import {
-  apiErrorNotification,
-  getApiErrorResponse,
-  useApiUserPatch,
-} from "../../api";
-import { assign, isEmpty } from "lodash";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch } from "@fortawesome/free-solid-svg-icons";
-import { Timestamp } from "firebase/firestore";
 import { assistancesRef } from "../../firebase/collections";
+import { useAuthentication, useGlobalData } from "../../providers";
 import { UserAssistancesTable } from "./UserAssistancesTable.tsx";
-import { useCollectionData } from "react-firebase-hooks/firestore";
+import { UsersTable } from "./UsersTable.tsx";
 
 export interface Phone {
   prefix: string;
@@ -58,6 +58,8 @@ export interface User {
   updateBy?: string;
   payPerMinute?: number;
   foodVoucher?: number;
+  accountNumber?: string;
+  currentAccountCode?: string;
 }
 
 export const Users: React.FC = () => {
@@ -65,29 +67,28 @@ export const Users: React.FC = () => {
   const { authUser } = useAuthentication();
   const { users } = useGlobalData();
   const { patchUser, patchUserResponse } = useApiUserPatch();
-
   const { modalConfirm } = useModalConfirm();
-
   const { notification } = useNotification();
 
-  const [userSearch, setUserSearch] = useState<string>("");
-  const [usersView, setUsersView] = useState<User[]>([]);
+  const assistancesSectionRef = useRef<HTMLDivElement | null>(null);
 
+  const [userSearch, setUserSearch] = useState<string>("");
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const userAssistancesQuery =
-    selectedUser &&
-    assistancesRef
-      .where("userId", "==", selectedUser.id)
-      .where("isDeleted", "==", false);
+
+  const userAssistancesQuery = useMemo(
+    () =>
+      selectedUser
+        ? assistancesRef
+            .where("userId", "==", selectedUser.id)
+            .where("isDeleted", "==", false)
+        : null,
+    [selectedUser]
+  );
 
   const [userAssistances, loadingAssistances] =
     useCollectionData(userAssistancesQuery);
 
-  const navigateTo = (userId: string): void => navigate(userId);
-
-  const onAddUser = (): void => navigateTo("new");
-
-  const onEditUser = (user: User): void => navigateTo(user.id);
+  const onEditUser = (user: User): void => navigate(user.id);
 
   const removeUser = async (user: User): Promise<void> => {
     const response = await patchUser(user);
@@ -126,28 +127,48 @@ export const Users: React.FC = () => {
   };
 
   const handleUserSearch = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    const value = e.target.value;
-    setUserSearch(value);
+    setUserSearch(e.target.value);
+  };
+
+  const usersView = useMemo(() => {
+    if (isEmpty(userSearch.trim())) return users;
+    const term = userSearch.toLowerCase().trim();
+    return users.filter((user) => {
+      const searchText =
+        `${user.firstName} ${user.paternalSurname} ${user.maternalSurname} ${user.dni}`.toLowerCase();
+      return searchText.includes(term);
+    });
+  }, [userSearch, users]);
+
+  const scrollToAssistances = () => {
+    requestAnimationFrame(() => {
+      assistancesSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
   };
 
   useEffect(() => {
-    const usersMatch = users.filter((user) => {
-      const searchText =
-        `${user.firstName} ${user.paternalSurname} ${user.maternalSurname} ${user.dni}`.toLowerCase();
-      return searchText.includes(userSearch.toLowerCase());
-    });
-
-    setUsersView(isEmpty(userSearch) ? users : usersMatch);
-  }, [userSearch, users]);
+    if (selectedUser) {
+      scrollToAssistances();
+    }
+  }, [selectedUser]);
 
   const onViewAssistances = (user: User): void => {
+    if (selectedUser?.id === user.id) {
+      scrollToAssistances();
+      return;
+    }
     setSelectedUser(user);
   };
 
   return (
-    <Row gutter={[16, 16]}>
+    <Row gutter={[16, 20]}>
       <Col span={24}>
-        <Title level={2}>Usuarios ({usersView.length})</Title>
+        <ResponsivePageTitle level={2}>
+          Usuarios ({usersView.length})
+        </ResponsivePageTitle>
       </Col>
       <Col span={24}>
         <Input
@@ -155,7 +176,7 @@ export const Users: React.FC = () => {
           value={userSearch}
           onChange={handleUserSearch}
           name="userSearch"
-          suffix={<FontAwesomeIcon icon={faSearch} />}
+          suffix={<IconSearch size={18} stroke={1.75} />}
         />
       </Col>
       <Col span={24}>
@@ -168,15 +189,26 @@ export const Users: React.FC = () => {
           />
         </CanAccess>
       </Col>
-      <Col span={24}>
-        {selectedUser && (
+      {selectedUser && (
+        <Col span={24} ref={assistancesSectionRef}>
           <UserAssistancesTable
             selectedUser={selectedUser}
             loadingAssistances={loadingAssistances}
             userAssistances={userAssistances ?? []}
+            onClose={() => setSelectedUser(null)}
           />
-        )}
-      </Col>
+        </Col>
+      )}
     </Row>
   );
 };
+
+const ResponsivePageTitle = styled(Title)`
+  ${({ theme }) => css`
+    margin: 0 !important;
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem) !important;
+    font-weight: ${theme.font_weight.semibold} !important;
+    line-height: 1.25 !important;
+    color: ${theme.colors.fontPrimary} !important;
+  `}
+`;

@@ -1,17 +1,18 @@
-import type { Assistance } from "../../../globalTypes.ts";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { IconCheck, IconClockPlus, IconX } from "@tabler/icons-react";
 import type { ColumnsType } from "antd/es/table";
-import dayjs from "dayjs";
-import { Table, Tag, Modal, DatePicker, Button } from "../../../components";
+import dayjs, { type Dayjs } from "dayjs";
 import { orderBy } from "lodash";
-import styled, { css } from "styled-components";
-import { theme } from "../../../styles";
-import { updateAssistance } from "../../../firebase/collections";
-import { useUpdateMinutesWorked } from "../../assistances/_utils";
 import moment from "moment-timezone";
+import styled, { css } from "styled-components";
+import { Button, DatePicker, Modal, Table, Tag } from "../../../components";
+import { updateAssistance } from "../../../firebase/collections";
+import type { Assistance } from "../../../globalTypes.ts";
+import { useUpdateMinutesWorked } from "../../assistances/_utils";
 
 interface AssistancesTableProps {
   assistances: Assistance[];
+  disablePagination?: boolean;
 }
 
 interface TableAssistance extends Assistance {
@@ -20,20 +21,24 @@ interface TableAssistance extends Assistance {
 
 export const AdminAssistancesTable: React.FC<AssistancesTableProps> = ({
   assistances,
+  disablePagination = false,
 }) => {
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<any>(null);
-  const [newDate, setNewDate] = useState<any>(null);
+  const [selected, setSelected] = useState<{
+    assistance: Assistance;
+    type: "entry" | "outlet";
+  } | null>(null);
+  const [newDate, setNewDate] = useState<Dayjs | null>(null);
   const { updateMinutesWorked } = useUpdateMinutesWorked();
 
   useEffect(() => {
     assistances?.forEach((assistance: Assistance) => {
-      const hasEntry = assistance?.entry?.date;
-      const hasOutlet = assistance?.outlet?.date;
+      const entryDate = assistance?.entry?.date;
+      const outletDate = assistance?.outlet?.date;
 
-      if (hasEntry && hasOutlet) {
-        const start = dayjs(assistance?.entry?.date, "DD-MM-YYYY HH:mm");
-        const end = dayjs(assistance?.outlet?.date, "DD-MM-YYYY HH:mm");
+      if (entryDate && outletDate) {
+        const start = dayjs(entryDate, "DD-MM-YYYY HH:mm");
+        const end = dayjs(outletDate, "DD-MM-YYYY HH:mm");
         const newMinutes = end.diff(start, "minute");
 
         if (assistance.minutesWorked !== newMinutes) {
@@ -46,16 +51,11 @@ export const AdminAssistancesTable: React.FC<AssistancesTableProps> = ({
   const openEditor = (type: "entry" | "outlet", assistance: Assistance) => {
     setSelected({ assistance, type });
     const dateString = assistance[type]?.date;
-    if (!dateString) {
-      const baseDate = dayjs(assistance?.entry.date, "DD-MM-YYYY HH:mm");
-      setNewDate(baseDate);
-      setOpen(true);
-      return;
-    }
+    const baseDate = dateString
+      ? dayjs(dateString, "DD-MM-YYYY HH:mm")
+      : dayjs(assistance?.entry.date, "DD-MM-YYYY HH:mm");
 
-    setNewDate(dayjs(dateString, "DD-MM-YYYY HH:mm"));
-    setOpen(true);
-
+    setNewDate(baseDate);
     setOpen(true);
   };
 
@@ -66,14 +66,15 @@ export const AdminAssistancesTable: React.FC<AssistancesTableProps> = ({
     const timestamp = moment(formatted, "DD-MM-YYYY HH:mm")
       .tz("America/Lima")
       .toDate();
-    const updateObj = {
+
+    await updateAssistance(assistance.id, {
       [type]: {
         date: formatted,
         dateTimestamp: timestamp,
       },
       createAtString: assistance.createAtString,
-    };
-    await updateAssistance(assistance.id, updateObj);
+    });
+
     setOpen(false);
     setSelected(null);
   };
@@ -84,126 +85,135 @@ export const AdminAssistancesTable: React.FC<AssistancesTableProps> = ({
     });
   };
 
-  const columns: ColumnsType<TableAssistance> = [
-    {
-      title: "Fecha",
-      dataIndex: "createAtString",
-      key: "createAtString",
-      width: 180,
-      align: "center",
-      render: (_, assistance) =>
-        assistance.createAtString ? assistance.createAtString : "-",
-    },
-    {
-      title: "Entrada",
-      width: 180,
-      align: "center",
-      render: (assistance) =>
-        assistance?.entry ? (
-          <Tag
-            color="green"
-            style={{ cursor: "pointer" }}
-            onClick={() => openEditor("entry", assistance)}
-          >
-            {dayjs(assistance.entry.date, "DD-MM-YYYY HH:mm").format(
-              "DD/MM/YYYY HH:mm A"
-            )}
-          </Tag>
-        ) : (
-          "-"
-        ),
-    },
-    {
-      title: "Salida",
-      width: 180,
-      align: "center",
-      render: (assistance) =>
-        assistance?.outlet ? (
-          <Tag
-            color="red"
-            style={{ cursor: "pointer" }}
-            onClick={() => openEditor("outlet", assistance)}
-          >
-            {dayjs(assistance.outlet.date, "DD-MM-YYYY HH:mm").format(
-              "DD/MM/YYYY HH:mm A"
-            )}
-          </Tag>
-        ) : (
-          <Button size="small" onClick={() => openEditor("outlet", assistance)}>
-            Agregar salida
-          </Button>
-        ),
-    },
-    {
-      title: "Minutos Trabajados",
-      width: 180,
-      align: "center",
-      render: (_, assistance) =>
-        assistance?.minutesWorked ? assistance.minutesWorked : "-",
-    },
-    {
-      title: "Lugar de Trabajo",
-      width: 180,
-      align: "center",
-      render: (_, assistance) =>
-        assistance?.workPlace ? assistance.workPlace : "-",
-    },
-    {
-      title: "Pidió Almuerzo?",
-      width: 180,
-      align: "center",
-      render: (_, assistance) => {
-        const val = assistance.orderLunch;
-
-        return (
-          <div
-            style={{ display: "flex", gap: "0.5rem", justifyContent: "center" }}
-          >
-            <Button
-              size="small"
-              type={val === true ? "primary" : "default"}
-              onClick={() => updateOrderLunch(assistance, true)}
-            >
-              Sí
-            </Button>
-
-            <Button
-              size="small"
-              danger={val === false}
-              type={val === false ? "primary" : "default"}
-              onClick={() => updateOrderLunch(assistance, false)}
-            >
-              No
-            </Button>
-          </div>
-        );
+  const columns = useMemo<ColumnsType<TableAssistance>>(
+    () => [
+      {
+        title: "Fecha",
+        dataIndex: "createAtString",
+        key: "createAtString",
+        width: 165,
+        align: "center",
+        render: (createAtString?: string) => createAtString || "-",
       },
-    },
-  ];
+      {
+        title: "Entrada",
+        width: 185,
+        align: "center",
+        render: (_, assistance) =>
+          assistance?.entry ? (
+            <ClickableTag
+              color="green"
+              onClick={() => openEditor("entry", assistance)}
+            >
+              {dayjs(assistance.entry.date, "DD-MM-YYYY HH:mm").format(
+                "DD/MM/YYYY HH:mm A"
+              )}
+            </ClickableTag>
+          ) : (
+            "-"
+          ),
+      },
+      {
+        title: "Salida",
+        width: 185,
+        align: "center",
+        render: (_, assistance) =>
+          assistance?.outlet ? (
+            <ClickableTag
+              color="red"
+              onClick={() => openEditor("outlet", assistance)}
+            >
+              {dayjs(assistance.outlet.date, "DD-MM-YYYY HH:mm").format(
+                "DD/MM/YYYY HH:mm A"
+              )}
+            </ClickableTag>
+          ) : (
+            <Button
+              size="small"
+              icon={<IconClockPlus size={14} stroke={1.75} />}
+              onClick={() => openEditor("outlet", assistance)}
+            >
+              Agregar salida
+            </Button>
+          ),
+      },
+      {
+        title: "Minutos Trabajados",
+        dataIndex: "minutesWorked",
+        key: "minutesWorked",
+        width: 165,
+        align: "center",
+        render: (minutesWorked?: number) => minutesWorked ?? "-",
+      },
+      {
+        title: "Lugar de Trabajo",
+        dataIndex: "workPlace",
+        key: "workPlace",
+        width: 165,
+        align: "center",
+        render: (workPlace?: string) => workPlace || "-",
+      },
+      {
+        title: "Pidió Almuerzo?",
+        width: 165,
+        align: "center",
+        render: (_, assistance) => {
+          const val = assistance.orderLunch;
 
-  const dataSource: TableAssistance[] = orderBy(
-    assistances,
-    ["createAt"],
-    ["desc"]
-  ).map((assistance) => ({
-    ...assistance,
-    key: assistance.id,
-  }));
+          return (
+            <LunchActions>
+              <Button
+                size="small"
+                type={val === true ? "primary" : "default"}
+                icon={<IconCheck size={13} stroke={2} />}
+                onClick={() => updateOrderLunch(assistance, true)}
+              >
+                Sí
+              </Button>
+
+              <Button
+                size="small"
+                danger={val === false}
+                type={val === false ? "primary" : "default"}
+                icon={<IconX size={13} stroke={2} />}
+                onClick={() => updateOrderLunch(assistance, false)}
+              >
+                No
+              </Button>
+            </LunchActions>
+          );
+        },
+      },
+    ],
+    []
+  );
+
+  const dataSource = useMemo<TableAssistance[]>(
+    () =>
+      orderBy(assistances, ["createAt"], ["desc"]).map((assistance) => ({
+        ...assistance,
+        key: assistance.id,
+      })),
+    [assistances]
+  );
 
   return (
     <>
-      <TableContainer>
-        <Table
-          columns={columns}
-          dataSource={dataSource}
-          pagination={{
-            pageSize: 10,
-            showSizeChanger: true,
-            showTotal: (total) => `Total: ${total} asistencias`,
-          }}
-          scroll={{ x: 1200 }}
-        />
-      </TableContainer>
+      <Table
+        columns={columns}
+        dataSource={dataSource}
+        pagination={
+          disablePagination
+            ? false
+            : {
+                pageSize: 10,
+                showSizeChanger: true,
+                showTotal: (total) => `Total: ${total} asistencias`,
+              }
+        }
+        size="small"
+        scroll={disablePagination ? { x: "max-content" } : { x: 1100 }}
+      />
 
       <Modal
         open={open}
@@ -219,27 +229,20 @@ export const AdminAssistancesTable: React.FC<AssistancesTableProps> = ({
         ]}
       >
         {selected && (
-          <p
-            style={{
-              marginBottom: "1rem",
-              fontSize: "1rem",
-              fontWeight: "bold",
-              color: "#ccc",
-            }}
-          >
-            Fecha:
+          <ModalDateLabel>
+            Fecha:{" "}
             {dayjs(
               selected.assistance[selected.type]?.date ??
                 selected.assistance.entry.date,
               "DD-MM-YYYY HH:mm"
             ).format("DD/MM/YYYY")}
-          </p>
+          </ModalDateLabel>
         )}
 
         <DatePicker.TimePicker
           format="HH:mm"
           value={newDate}
-          style={{ width: "130px" }}
+          style={{ width: "140px" }}
           onChange={(time) => {
             if (!time || !selected) return;
 
@@ -249,11 +252,7 @@ export const AdminAssistancesTable: React.FC<AssistancesTableProps> = ({
               "DD-MM-YYYY HH:mm"
             );
 
-            const updated = originalDate
-              .hour(time.hour())
-              .minute(time.minute());
-
-            setNewDate(updated);
+            setNewDate(originalDate.hour(time.hour()).minute(time.minute()));
           }}
         />
       </Modal>
@@ -261,24 +260,21 @@ export const AdminAssistancesTable: React.FC<AssistancesTableProps> = ({
   );
 };
 
-const TableContainer = styled.div`
-  margin-top: 2em;
-  ${() => css`
-    .ant-table {
-      background: ${theme.colors.secondary};
-      border-radius: ${theme.border_radius.medium};
+const ClickableTag = styled(Tag)`
+  cursor: pointer;
+`;
 
-      .ant-table-thead > tr > th {
-        background: ${theme.colors.dark};
-        color: ${theme.colors.font1};
-        font-weight: ${theme.font_weight.bold};
-        border-bottom: 2px solid ${theme.colors.primary};
-      }
+const LunchActions = styled.div`
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+`;
 
-      .ant-table-tbody > tr > td {
-        background: ${theme.colors.secondary};
-        color: ${theme.colors.font1};
-      }
-    }
+const ModalDateLabel = styled.p`
+  ${({ theme }) => css`
+    margin-bottom: 12px;
+    font-size: ${theme.font_sizes.md};
+    font-weight: ${theme.font_weight.semibold};
+    color: ${theme.colors.fontPrimary};
   `}
 `;
