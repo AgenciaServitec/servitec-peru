@@ -236,3 +236,54 @@ interface Contact extends DefaultFirestoreProps {
   secondaryPhones?: string[];
   siteId?: string;
 }
+
+export interface DailyReport {
+  id: string;
+  name: string;
+  userIds: string[];
+  isDeleted: boolean;
+}
+
+export interface DailyReportUser {
+  id: string;
+  firstName: string;
+  paternalSurname: string;
+  maternalSurname?: string;
+}
+
+export interface DailyReportAssistance {
+  id: string;
+  userId: string;
+  user?: DailyReportUser;
+  entry: {
+    date: string;
+    dateTimestamp: Timestamp;
+  } | null;
+  outlet: {
+    date: string;
+  } | null;
+  isDeleted: boolean;
+}
+
+export type DailyReportStatus = "present" | "departed" | "absent";
+
+export interface DailyReportMember {
+  userId: string;
+  fullName: string;
+  status: DailyReportStatus;
+  entry: string | null;
+  outlet: string | null;
+}
+
+export interface DailyReportResult {
+  id: string;
+  name: string;
+  date: string;
+  time: string;
+  total: number;
+  present: number;
+  departed: number;
+  absent: number;
+  attendancePercentage: number;
+  members: DailyReportMember[];
+}

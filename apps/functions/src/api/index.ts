@@ -15,6 +15,7 @@ import webServicesRequestsRoutes from "./web-service-request/routes/webServicesR
 import entriesRoutes from "./entries/routes/entries.routes";
 import authRoutes from "./auth/routes/auth.routes";
 import qrCodesRoutes from "./qr-codes/routes/qrCodes.routes";
+import dailyReportsRoutes from "./daily-reports/routes/dailyReports.routes";
 
 const app: express.Application = express();
 
@@ -32,6 +33,7 @@ app.use("/auth", authRoutes);
 app.use("/web-services-requests", webServicesRequestsRoutes);
 app.use("/entries", entriesRoutes);
 app.use("/qr-codes", qrCodesRoutes);
+app.use("/daily-reports", dailyReportsRoutes);
 
 app.put("/users/:dni/fingerprint", putUserFingerprintTemplate);
 app.put("/fingerprint/assistances/:dni", putBiometricAssistanceByDni);

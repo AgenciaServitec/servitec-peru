@@ -9,6 +9,7 @@ import {
   onTriggerServiceRequestCreated,
   onTriggerServiceRequestUpdated,
 } from "./triggers";
+import { sendScheduledDailyReports } from "./api/daily-reports";
 
 const httpsOptions = (httpsOptions?: Partial<HttpsOptions>): HttpsOptions => ({
   timeoutSeconds: 540,
@@ -38,3 +39,5 @@ exports.onTriggerServiceRequestUpdated = onDocumentUpdated(
   triggersOptions("services-requests/{serviceRequestId}"),
   onTriggerServiceRequestUpdated
 );
+
+exports.sendScheduledDailyReports = sendScheduledDailyReports;
