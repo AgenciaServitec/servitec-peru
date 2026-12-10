@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import * as A from "../pages";
 import { AdminLayout, PublicLayout } from "../components";
 import { PrivateRoute } from "./PrivateRoute";
+import { DailyReportsIntegration } from "../pages/dailyReports";
 
 export function Router() {
   return (
@@ -107,6 +108,14 @@ export function Router() {
           element={
             <AdminLayout>
               <A.FaceRegistration />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="daily-reports"
+          element={
+            <AdminLayout>
+              <DailyReportsIntegration />
             </AdminLayout>
           }
         />

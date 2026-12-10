@@ -43,6 +43,16 @@ export const PERMISSION_LIST = {
       { id: "assist_manage_lunch", label: "Gestionar pedido de almuerzo" },
     ],
   },
+  dailyReports: {
+    label: "Partes Diarios",
+    actions: [
+      { id: "daily_reports_view", label: "Visualizar partes diarios" },
+      { id: "daily_reports_create", label: "Crear partes diarios" },
+      { id: "daily_reports_edit", label: "Editar y gestionar integrantes" },
+      { id: "daily_reports_verify", label: "Verificar asistencias" },
+      { id: "daily_reports_delete", label: "Eliminar partes diarios" },
+    ],
+  },
   quotations: {
     label: "Módulo de Cotizaciones",
     actions: [
